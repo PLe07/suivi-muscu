@@ -25,3 +25,7 @@ Voir [VIDEOS.md](VIDEOS.md) : un prompt Gemini par exercice et le nom de fichier
 ## Carte
 
 Le traceur utilise [Leaflet](https://leafletjs.com) (copie dans `vendor/`, licence BSD-2) et les fonds de carte © OpenStreetMap.
+
+## App de Margaux
+
+Dans le dossier [`margaux/`](margaux/) : **https://ple07.github.io/suivi-muscu/margaux/**

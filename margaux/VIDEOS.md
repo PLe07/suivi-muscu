@@ -6,6 +6,10 @@ Prompt Gemini (Veo) à adapter pour chaque exercice :
 
 > Vidéo verticale 9:16, 6 secondes en boucle, une jeune femme en tenue de sport unie sur fond clair et neutre, éclairage doux, caméra fixe de profil. Elle fait l’exercice « NOM » (DÉTAIL) avec une technique parfaite, à vitesse lente et régulière. Pas de texte, pas de musique, pas de logo.
 
+## État au 25/12/2026 : toutes les vidéos sont en place
+
+34 animations 3D faites par Claude (H.264, 1280×720, sans son, une boucle de 3 à 10 s avec la consigne clé en bas), plus le gainage latéral partagé avec l’app de Léopold. Pour remplacer une animation par une vidéo réaliste, dépose un MP4 du même nom : il prend sa place.
+
 ## Séance Salle
 
 | Exercice | Fichier |
@@ -26,7 +30,7 @@ Prompt Gemini (Veo) à adapter pour chaque exercice :
 |---|---|
 | Pont fessier (au sol, sur le tapis) | `videos/pont-fessier.mp4` |
 | Pont fessier sur une jambe (l'autre jambe tendue en l'air) | `videos/pont-une-jambe.mp4` |
-| Fentes arrière (main sur une chaise si besoin) | `videos/fente-arriere.mp4` |
+| Fentes arrière (main sur une chaise si besoin) | `videos/fente-arriere-maison.mp4` |
 | Squat jusqu'à une chaise (pas plus bas que la chaise) | `videos/squat-chaise.mp4` |
 | Abduction allongée sur le côté (jambe du dessus tendue) | `videos/abduction-allongee.mp4` |
 | Pont grenouille (plantes des pieds collées) | `videos/pont-grenouille.mp4` |

@@ -26,9 +26,9 @@ const MOIS_C = ["janv.","févr.","mars","avr.","mai","juin","juil.","août","sep
 
 /* muscu:true dans type = séance guidée. doux:true = séance possible un jour où le dos est sensible. */
 const ACT = {
-  D: { nom:"Dos solide", sous:"Dos, ventre, jambes", lieu:"Maison, sur un tapis", duree:"≈ 20 min", type:"muscu", warm:true },
-  S: { nom:"Souplesse", sous:"Dos, hanches, jambes", lieu:"Maison, sur un tapis", duree:"≈ 20 min", type:"muscu", warm:true },
-  E: { nom:"Séance douce", sous:"L'essentiel, facultative", lieu:"Maison, sur un tapis", duree:"≈ 10 min", type:"muscu", doux:true },
+  D: { nom:"Dos solide", sous:"Dos, ventre, fessiers", lieu:"Maison, sur un tapis", duree:"≈ 15 min", type:"muscu", warm:true },
+  S: { nom:"Souplesse", sous:"Dos, hanches, jambes", lieu:"Maison, sur un tapis", duree:"≈ 15 min", type:"muscu", warm:true },
+  E: { nom:"Séance douce", sous:"L'essentiel, facultative", lieu:"Maison, sur un tapis", duree:"≈ 6 min", type:"muscu", doux:true },
   MARCHE: { nom:"Marche", sous:"", lieu:"Dehors, à ton rythme", duree:"20 à 30 min", type:"cardio" }
 };
 const ORDER = ["D","S","E","MARCHE"];
@@ -37,38 +37,34 @@ const DEFAULT_PLAN = [["D"],[],[],["S"],[],[],[]];
 const MAX_SEM = 3; // jamais plus de 3 séances par semaine
 const ECHAUFF = [
   "2 min de marche sur place",
-  "10 grands cercles d'épaules vers l'arrière",
+  "10 petits cercles d'épaules, sans forcer",
   "10 cercles de hanches dans chaque sens, mains sur les hanches",
-  "5 grandes respirations, les bras montent en inspirant"
+  "5 respirations lentes, sans bloquer l'air"
 ];
 
 /* v = nom du fichier vidéo dans videos/ (sans .mp4). yt = recherche YouTube de secours. */
 const X = {
-  chat: { nom:"Dos rond, dos creux", detail:"à quatre pattes", series:1, min:8, max:10, u:"rép.", repos:0, c:"Souffle en arrondissant le dos, inspire en le creusant doucement. Lent et sans forcer aux extrémités : on huile la colonne, on ne l'étire pas.", v:"chat-vache", yt:"chat vache exercice dos" },
-  bird: { nom:"Bras et jambe opposés", detail:"à quatre pattes", series:3, min:6, max:10, u:"rép./côté", repos:45, c:"Tends un bras devant et la jambe opposée derrière, tiens 3 s, change de côté. Le dos reste plat, comme si un verre d'eau était posé dessus. Trop dur : lève seulement la jambe.", v:"bird-dog", yt:"bird dog exercice dos technique" },
-  pont: { nom:"Pont fessier", detail:"sur le dos, pieds à plat", series:3, min:8, max:12, u:"rép.", repos:45, c:"Pousse dans les talons, monte le bassin, serre les fesses 2 s en haut, redescends lentement. C'est la force des fesses qui doit te lever, pas le bas du dos : ne cambre pas.", v:"pont-fessier", yt:"pont fessier technique" },
-  lat: { nom:"Gainage sur le côté", detail:"sur l'avant-bras, genoux pliés", series:2, min:15, max:30, u:"s/côté", repos:30, c:"Coude juste sous l'épaule, monte le bassin pour aligner épaule, hanche et genou. Respire normalement. Si l'épaule gêne, passe l'exercice.", v:"gainage-genoux", yt:"gainage latéral sur les genoux" },
-  ext: { nom:"Relevé de poitrine", detail:"à plat ventre", series:2, min:6, max:10, u:"rép.", repos:45, c:"Bras le long du corps, décolle la poitrine de quelques centimètres, regard vers le sol, tiens 3 s. L'amplitude reste petite. Un coussin sous le ventre soulage le bas du dos. Si ça pince, passe l'exercice.", v:"extension-dos", yt:"extension du dos à plat ventre exercice" },
-  chaise: { nom:"Assis-debout", detail:"chaise calée contre un mur", series:2, min:8, max:12, u:"rép.", repos:45, c:"Le petit plus pour les jambes. Fesses en arrière, tu effleures la chaise et tu te relèves en soufflant, sans t'aider des mains. Trop dur : assieds-toi vraiment à chaque fois.", v:"squat-chaise", yt:"squat chaise senior technique" },
-  pompes: { nom:"Pompes inclinées", detail:"mains sur le lit ou une table solide", series:2, min:6, max:12, u:"rép.", repos:45, c:"Le petit plus pour le haut du corps. Corps droit de la tête aux pieds, descends lentement. Trop dur : fais-les debout contre un mur.", v:"pompes-inclinees", yt:"pompes inclinées technique" },
-  rot: { nom:"Bascule des genoux", detail:"sur le dos, bras écartés", series:1, min:8, max:10, u:"rép./côté", repos:0, c:"Pieds au sol, laisse descendre les genoux d'un côté puis de l'autre, sans décoller les épaules. Va seulement jusqu'où c'est confortable.", v:"rotation-bassin", yt:"rotation lombaire allongé genoux" },
-  livre: { nom:"Livre ouvert", detail:"sur le côté, genoux pliés", series:1, min:6, max:8, u:"rép./côté", repos:0, c:"Tête sur un coussin. Ouvre le bras du dessus vers l'arrière en soufflant, le regard suit la main. Les genoux restent collés : c'est le haut du dos qui tourne.", v:"livre-ouvert", yt:"open book stretch dos" },
-  isch: { nom:"Arrière des cuisses", detail:"sur le dos, serviette sous le pied", series:2, min:30, max:45, u:"s/côté", repos:0, c:"Jambe presque tendue vers le plafond, tire doucement avec la serviette. L'autre genou peut rester plié. Ça tire, ça ne fait pas mal. C'est l'étirement qui te rapproche du sol.", v:"etirement-ischios", yt:"étirement ischio jambiers allongé serviette" },
-  fess: { nom:"Fessiers", detail:"cheville sur le genou opposé", series:2, min:30, max:45, u:"s/côté", repos:0, c:"Sur le dos, tire la cuisse vers toi, tête posée. Si tu n'attrapes pas la cuisse, passe une serviette derrière.", v:"etirement-fessier", yt:"étirement piriforme allongé" },
-  psoas: { nom:"Avant de la hanche", detail:"debout en fente", series:2, min:30, max:45, u:"s/côté", repos:0, c:"Grand pas, serre la fesse de la jambe arrière et avance le bassin, buste droit. Une main sur un meuble pour l'équilibre. À faire surtout si tu restes souvent assis.", v:"etirement-psoas", yt:"étirement psoas debout" },
-  equi: { nom:"Équilibre sur une jambe", detail:"près d'un mur", series:1, min:20, max:45, u:"s/côté", repos:0, c:"Regard fixe devant toi, le mur à portée de main. L'équilibre s'entretient à tout âge, et il se perd vite quand on ne le travaille pas.", v:"equilibre", yt:"équilibre sur une jambe exercice" }
+  rot: { nom:"Bascule des genoux", detail:"sur le dos, bras écartés", series:1, min:8, max:10, u:"rép./côté", repos:0, c:"Pieds au sol, laisse descendre les genoux d'un côté puis de l'autre, épaules posées. Petite amplitude, sans forcer. Un coussin fin sous la tête si c'est plus confortable.", v:"rotation-bassin", yt:"rotation lombaire allongé genoux" },
+  marche: { nom:"Marche allongée", detail:"sur le dos, genoux pliés", series:3, min:6, max:10, u:"rép./côté", repos:45, c:"Serre légèrement le ventre, lève un pied de 20 à 30 cm, repose-le, puis l'autre. Le bas du dos ne bouge pas. Souffle quand le pied monte.", v:"marche-allongee", yt:"dead bug jambes seules débutant" },
+  pont: { nom:"Pont fessier", detail:"sur le dos, pieds à plat", series:3, min:8, max:12, u:"rép.", repos:45, c:"Pousse dans les talons, monte le bassin, serre les fesses 2 s, redescends lentement. Monte seulement jusqu'où c'est confortable, sans cambrer et sans appuyer sur la nuque. Souffle en montant.", v:"pont-fessier", yt:"pont fessier technique" },
+  chaise: { nom:"Assis-debout", detail:"chaise calée contre un mur", series:2, min:6, max:10, u:"rép.", repos:60, c:"Lève-toi en soufflant, rassieds-toi lentement. Si un genou gêne, ajoute un coussin sur la chaise ou aide-toi des mains.", v:"squat-chaise", yt:"assis debout chaise exercice" },
+  genou: { nom:"Genou vers la poitrine", detail:"sur le dos", series:2, min:30, max:30, u:"s/côté", repos:0, c:"Mains derrière la cuisse, jamais sur le genou. Ramène doucement, tête posée. C'est le geste qui aide le plus à mettre ses chaussettes.", v:"genou-poitrine", yt:"étirement genou poitrine lombaires" },
+  isch: { nom:"Arrière des cuisses", detail:"sur le dos, serviette sous le pied", series:2, min:30, max:30, u:"s/côté", repos:0, c:"Jambe presque tendue, bras relâchés, tire à peine. Si tenir la serviette fatigue un bras, pose plutôt le talon contre l'encadrement d'une porte. Si ça tire jusque dans le mollet ou que ça fourmille, redescends.", v:"etirement-ischios", yt:"étirement ischio jambiers allongé porte" },
+  fess: { nom:"Fessiers", detail:"cheville sur le genou opposé", series:1, min:30, max:30, u:"s/côté", repos:0, c:"Tire doucement la cuisse vers toi, tête posée. Si un genou gêne dans cette position, passe l'exercice.", v:"etirement-fessier", yt:"étirement piriforme allongé" },
+  psoas: { nom:"Avant de la hanche", detail:"debout en fente, près d'un meuble", series:1, min:30, max:30, u:"s/côté", repos:0, c:"Une main sur un meuble stable. Petit pas en avant, serre la fesse de la jambe arrière, avance un peu le bassin. Buste droit.", v:"etirement-psoas", yt:"étirement psoas debout" },
+  equi: { nom:"Équilibre avec appui", detail:"les deux mains sur un meuble stable", series:1, min:20, max:30, u:"s/côté", repos:0, c:"Plan de travail ou meuble lourd, jamais une chaise légère. Regard fixe, lève un pied de quelques centimètres. Garde les mains posées. Si la tête tourne, repose le pied et assieds-toi.", v:"equilibre-appui", yt:"équilibre une jambe appui plan de travail" }
 };
 const ex = (id, k, o) => Object.assign({ id: id }, X[k], o || {});
 const EX = {
-  D: [ ex("d1","chat"), ex("d2","bird"), ex("d3","pont"), ex("d4","lat"), ex("d5","ext"), ex("d6","chaise"), ex("d7","isch",{ series:1 }), ex("d8","fess",{ series:1 }) ],
-  S: [ ex("s1","chat"), ex("s2","rot"), ex("s3","livre"), ex("s4","isch"), ex("s5","fess"), ex("s6","psoas"), ex("s7","bird",{ series:2 }), ex("s8","pompes") ],
-  E: [ ex("e1","chat"), ex("e2","rot"), ex("e3","pont",{ series:1 }), ex("e4","isch",{ series:1 }), ex("e5","equi") ]
+  D: [ ex("d1","rot"), ex("d2","marche"), ex("d3","pont"), ex("d4","chaise"), ex("d5","genou",{ series:1 }), ex("d6","isch",{ series:1 }) ],
+  S: [ ex("s1","rot"), ex("s2","genou"), ex("s3","isch"), ex("s4","fess"), ex("s5","psoas"), ex("s6","pont",{ series:1 }), ex("s7","equi") ],
+  E: [ ex("e1","rot"), ex("e2","genou",{ series:1 }), ex("e3","pont",{ series:1 }) ]
 };
 const LIB_ORDER = ["D","S","E"];
 
 const TODO = [
-  { id:"t-sante", txt:"Répondre aux questions de santé avec Léopold (et demander l'avis du médecin si besoin)" },
-  { id:"t-tests", txt:"Faire les 7 tests de départ et noter les résultats dans Progrès" },
+  { id:"t-accord", txt:"Avoir l'accord du médecin ou du kiné pour ce programme" },
+  { id:"t-tests", txt:"Compléter les tests de départ (assis-debout et chaussettes) dans Progrès" },
   { id:"t-notifs", txt:"Coller le token et activer les rappels dans Plus" },
   { id:"t-coin", txt:"Préparer le coin séance : tapis, chaise solide, serviette, coussin" }
 ];
@@ -277,8 +273,8 @@ function pasFor(date) {
 function phase(w) {
   if (w <= 0) return { nom:"S0 · Tests et mise en route", tip:"Semaine de mise en route : on fait les tests et on découvre les gestes, sans forcer." };
   if (w <= 4) return { nom:"S" + w + "/12 · Phase 1 · Apprendre", tip:"Phase 1 : 2 séries au maximum. Le but est de faire les gestes proprement et de finir en pleine forme." };
-  if (w <= 8) return { nom:"S" + w + "/12 · Phase 2 · Renforcer", tip:"Phase 2 : une série de plus sur « bras et jambe opposés » et sur le pont, dans la séance Dos solide." };
-  if (w <= 12) return { nom:"S" + w + "/12 · Phase 3 · Installer", tip:"Phase 3 : vise le haut des fourchettes. Si tout passe sans gêne, tiens 5 s au lieu de 3 sur les exercices du dos." };
+  if (w <= 8) return { nom:"S" + w + "/12 · Phase 2 · Renforcer", tip:"Phase 2 : une série de plus sur la marche allongée et sur le pont, dans la séance Dos solide." };
+  if (w <= 12) return { nom:"S" + w + "/12 · Phase 3 · Installer", tip:"Phase 3 : vise le haut des fourchettes. Si tout passe sans gêne, tiens 3 s au lieu de 2 en haut du pont." };
   return { nom:"Programme de 12 semaines terminé", tip:"Programme terminé : refais les tests, puis on prépare la suite." };
 }
 function setsFor(code, i, ex, w) { return w <= 4 ? Math.min(ex.series, 2) : ex.series; }
@@ -1192,7 +1188,7 @@ function todoCard() {
   const n = TODO.filter(x => done[x.id]).length;
   return '<div class="card"><div class="between"><h3>Avant de commencer</h3><span class="pill ' + (n === TODO.length ? "good" : "") + '">' + n + "/" + TODO.length + "</span></div>" +
     '<div class="todo">' + TODO.map(x => '<label for="' + x.id + '"><input type="checkbox" id="' + x.id + '" data-act="todo" data-id="' + x.id + '"' + (done[x.id] ? " checked" : "") + "><span>" + esc(x.txt) + "</span></label>").join("") + "</div>" +
-    '<p class="small muted mt">Les tests sont expliqués dans <a href="#progres">Progrès</a>. Ta première séance est prévue lundi.</p></div>';
+    '<p class="small muted mt">Les tests sont expliqués dans <a href="#progres">Progrès</a>. La première séance attend l\'accord du médecin ou du kiné.</p></div>';
 }
 function videoBlock(ex, key) {
   if (!S.vid[key]) return "";
@@ -1299,10 +1295,10 @@ function heroCard(code, t, j, isExtra) {
       '<p class="small muted">' + esc(a.lieu) + " · " + esc(a.duree) + " · " + plan.length + " exercices · " + tot + " séries</p>" +
       '<div class="ex-chips">' + plan.map(x => "<span>" + esc(x.ex.nom) + "</span>").join("") + "</div>";
     if (dn) h += '<div class="bar mt"><i style="width:' + Math.round(dn / tot * 100) + '%"></i></div><p class="small muted">' + dn + "/" + tot + " séries déjà faites</p>";
-    if (!((D("todo") || {}).done || {})["t-sante"]) return h + '<div class="warnbox mt"><b>Avant ta première séance</b><br>Pas de séance sans avis médical si la douleur descend dans une jambe, si tu as eu une hernie, une opération du dos, une fracture ou de l\'ostéoporose, ou un problème de cœur.</div><div class="todo mt"><label for="feu-vert"><input type="checkbox" id="feu-vert" data-act="todo" data-id="t-sante"><span>Rien de tout ça, ou mon médecin est d\'accord</span></label></div></div>';
+    if (!((D("todo") || {}).done || {})["t-accord"]) return h + '<div class="warnbox mt"><b>Avant ta première séance</b><br>Montre les exercices (onglet Séances) à ton médecin ou à ton kiné. La séance se débloque avec son accord.</div><div class="todo mt"><label for="feu-vert"><input type="checkbox" id="feu-vert" data-act="todo" data-id="t-accord"><span>Mon médecin ou mon kiné est d\'accord</span></label></div></div>';
     const pain = isNum(j.dos) ? j.dos : null, n3 = sessionsWeek(t) >= MAX_SEM;
-    if (pain != null && pain >= 6) return h + '<p class="warnbox mt">Dos à ' + pain + "/10 : pas de séance aujourd'hui. Bouge doucement, marche un peu si ça te soulage, et reprends quand tu es à 3 ou moins.</p></div>";
-    if (pain != null && pain >= 4 && !a.doux) return h + '<p class="warnbox mt">Dos à ' + pain + '/10 : remplace par la séance douce, ou décale à demain.</p><button type="button" class="btn big mt" data-act="extra" data-code="E" data-date="' + t + '">Voir la séance douce</button></div>';
+    if (pain != null && pain >= 6) return h + '<p class="warnbox mt">Douleur à ' + pain + "/10 : pas de séance aujourd'hui. Bouge doucement, marche un peu si ça te soulage, et reprends quand tu es à 3 ou moins.</p></div>";
+    if (pain != null && pain >= 4 && !a.doux) return h + '<p class="warnbox mt">Douleur à ' + pain + '/10 : remplace par la séance douce, ou décale à demain.</p><button type="button" class="btn big mt" data-act="extra" data-code="E" data-date="' + t + '">Voir la séance douce</button></div>';
     if (n3 && !dn) h += '<p class="warnbox mt">Tu as déjà fait ' + MAX_SEM + " séances cette semaine : c'est le maximum, repose-toi.</p>";
     h += '<button type="button" class="btn big mt" data-act="play" data-code="' + code + '" data-date="' + t + '">' + (dn || (play && play.code === code && play.date === t) ? "▶ Reprendre la séance" : "▶ Commencer la séance") + "</button>";
   }
@@ -1316,8 +1312,8 @@ function heroCard(code, t, j, isExtra) {
 }
 function dosCard(t) {
   const j = D("j-" + t) || {}, v = isNum(j.dos) ? j.dos : null;
-  const msg = v == null ? "À noter avant chaque séance : l'app adapte ce qu'elle te propose." : v <= 3 ? "Feu vert. Pendant les exercices, reste sous 3 sur 10." : v <= 5 ? "Dos sensible : séance douce seulement, ou repos." : "Pas de séance aujourd'hui. Si ça ne passe pas en quelques jours, vois ton médecin.";
-  return '<div class="card"><h3>Ton dos aujourd\'hui</h3><p class="small muted">0 = aucune douleur, 10 = la pire</p><div class="rating dos mt" role="group" aria-label="Douleur au dos">' +
+  const msg = v == null ? "À noter avant chaque séance : l'app adapte ce qu'elle te propose." : v <= 3 ? "Feu vert. Pendant les exercices, reste sous 3 sur 10." : v <= 5 ? "Zone sensible : séance douce seulement, ou repos." : "Pas de séance aujourd'hui. Si ça ne passe pas en quelques jours, vois ton médecin.";
+  return '<div class="card"><h3>Ton dos et ta nuque aujourd\'hui</h3><p class="small muted">0 = aucune douleur, 10 = la pire. Note la plus forte des deux.</p><div class="rating dos mt" role="group" aria-label="Douleur au dos">' +
     Array.from({ length: 11 }, (x, i) => '<button type="button" data-act="dos" data-v="' + i + '" data-date="' + t + '" aria-pressed="' + (v === i) + '">' + i + "</button>").join("") + '</div><p class="small mt">' + msg + "</p></div>";
 }
 function vToday() {
@@ -1414,7 +1410,7 @@ function vWeek() {
 function vSessions() {
   const w = weekNum(mondayOf(new Date()));
   let h = '<h2>Les séances</h2><p class="muted">2 séances par semaine, une 3e si tu en as envie, jamais plus. Séries affichées pour cette semaine (' + esc(phase(w).nom) + ").</p>";
-  h += '<div class="card mt"><p><strong>La règle de la douleur :</strong> 0 à 3 sur 10, tu continues. 4 ou 5, tu réduis l\'amplitude ou tu passes l\'exercice. Au-delà, tu arrêtes. Une gêne qui dure encore le lendemain veut dire que c\'était trop.</p></div>';
+  h += '<div class="card mt"><p><strong>La règle de la douleur :</strong> fourmis, douleur qui descend dans un bras ou une jambe, vertige : tu arrêtes tout de suite. Sinon, 0 à 3 sur 10, tu continues. 4 ou 5, tu réduis l\'amplitude ou tu passes l\'exercice. Au-delà, tu arrêtes. Une gêne qui dure encore le lendemain veut dire que c\'était trop.</p></div>';
   h += '<div class="stack mt">';
   LIB_ORDER.forEach(code => {
     const a = ACT[code];
@@ -1495,21 +1491,18 @@ function objRow(label, s, c, t, u, tLabel) {
   return "<tr><td>" + esc(label) + '</td><td class="num">' + (isNum(s) ? fmt(s) + (u || "") : "à mesurer") + '</td><td class="num">' + (isNum(c) ? fmt(c) + (u || "") : "—") + '</td><td class="num">' + (tLabel || (isNum(t) ? fmt(t) + (u || "") : "—")) + "</td><td>" + bar + "</td></tr>";
 }
 const TESTS = [
-  ["Doigts-sol", "Debout, jambes tendues, penche-toi doucement. Mesure les cm entre le bout des doigts et le sol (0 si tu touches)."],
-  ["Mains dans le dos", "Une main passe par-dessus l'épaule, l'autre par le bas du dos. Mesure les cm entre les doigts (0 si elles se touchent). « Droite » = main droite en haut."],
-  ["Assis-debout 30 s", "Chaise calée contre un mur, bras croisés. Compte combien de fois tu te lèves complètement en 30 s."],
-  ["Équilibre", "Sur un pied, yeux ouverts, à côté d'un mur. Compte les secondes, 45 au maximum."],
-  ["Endurance du dos", "À plat ventre, coussin sous le ventre, poitrine à peine décollée, regard au sol. Compte les secondes, 60 au maximum."],
-  ["Planche", "Sur les avant-bras, corps droit, sur les genoux si besoin (reste dans la même version à chaque test). 60 s au maximum."],
-  ["Gainage sur le côté", "Sur l'avant-bras, genoux pliés, bassin levé. Compte les secondes, 45 au maximum, de chaque côté."]
+  ["Doigts-sol", "Debout, jambes tendues, penche-toi doucement et remonte lentement. Mesure les cm entre le bout des doigts et le sol (0 si tu touches)."],
+  ["Mains dans le dos", "Une main par-dessus l'épaule, l'autre par le bas du dos, sans tirer. Mesure les cm entre les doigts (0 si elles se touchent). « Droite » = main droite en haut."],
+  ["Assis-debout 30 s", "Assis sur une chaise calée contre un mur. Lance un chrono de 30 s : lève-toi complètement, rassieds-toi, et recommence. Le résultat est le nombre de fois où tu t'es mis debout. Arrête si un genou fait mal."],
+  ["Équilibre", "Sur un pied, dans un angle de mur ou les mains juste au-dessus d'un meuble stable, avec quelqu'un à côté. Compte les secondes, 45 au maximum."],
+  ["Chaussettes", "Mets tes chaussettes comme d'habitude et note la facilité : 0 = impossible seul, 10 = aucun effort."]
 ];
 const TEST_FIELDS = [
   ["date", "Date", "date"], ["sol", "1. Doigts-sol (cm)", "number"],
   ["mainsD", "2. Mains dans le dos, droite (cm)", "number"], ["mainsG", "2. Mains dans le dos, gauche (cm)", "number"],
   ["levers", "3. Assis-debout en 30 s (nombre)", "number"],
   ["equiD", "4. Équilibre pied droit (s)", "number"], ["equiG", "4. Équilibre pied gauche (s)", "number"],
-  ["dosT", "5. Endurance du dos (s)", "number"], ["planche", "6. Planche (s)", "number"],
-  ["latD", "7. Gainage côté droit (s)", "number"], ["latG", "7. Gainage côté gauche (s)", "number"],
+  ["chauss", "5. Chaussettes (facilité sur 10)", "number"],
   ["poids", "Poids (kg), si tu veux", "number"]
 ];
 const BILAN_FIELDS = [["date", "Date", "date"], ["poids", "Poids (kg)", "number"], ["mg", "Masse grasse (%)", "number"], ["mgKg", "Masse grasse (kg)", "number"], ["mmKg", "Muscle squelettique (kg)", "number"], ["eau", "Eau totale (L)", "number"], ["angle", "Angle de phase (°)", "number"], ["mb", "Métabolisme de base (kcal)", "number"]];
@@ -1537,18 +1530,17 @@ function vProgress() {
     '<div class="card tile"><div class="big">' + musclDoneCount() + '</div><div class="lbl">Séances faites</div></div>' +
     '<div class="card tile"><div class="big">' + (reg.pct == null ? "—" : reg.pct + " %") + '</div><div class="lbl">Régularité</div></div>' +
     '<div class="card tile"><div class="big">' + (next ? "J−" + daysBetween(t, next) : "—") + '</div><div class="lbl">Prochains tests' + (next ? ", le " + fdate(next) : "") + "</div></div></div>";
-  h += '<h2>Les 7 tests</h2><div class="card stack"><p>Environ 15 min, après 5 min de marche. Ne force jamais et arrête un test si la douleur dépasse 3 sur 10. Si ton dos est sensible, fais-les un autre jour.</p>' +
+  h += '<h2>Les 5 tests</h2><div class="card stack"><p>Environ 10 min, après 5 min de marche. Ne force jamais et arrête un test si la douleur dépasse 3 sur 10. Si ton dos est sensible, fais-les un autre jour.</p>' +
     '<details class="warm"' + (tests.length ? "" : " open") + '><summary>Comment faire</summary><ol class="rules small">' + TESTS.map(x => "<li><b>" + esc(x[0]) + " :</b> " + esc(x[1]) + "</li>").join("") + "</ol></details></div>" +
     '<div class="mt">' + formHtml("test", TEST_FIELDS, "Enregistrer les tests") + "</div>";
   h += '<h2>Objectifs au ' + END_LABEL + '</h2><div class="card scroll"><table class="tbl"><thead><tr><th>Objectif</th><th>Départ</th><th>Actuel</th><th>Cible</th><th>Avancée</th></tr></thead><tbody>' +
-    row("Doigts-sol", "sol", down("sol", 8), " cm") + row("Mains dans le dos, droite", "mainsD", down("mainsD", 4), " cm") + row("Mains dans le dos, gauche", "mainsG", down("mainsG", 4), " cm") +
-    row("Endurance du dos", "dosT", up("dosT", 1.5, 60), " s") + row("Planche", "planche", up("planche", 1.5, 60), " s") +
-    row("Gainage côté droit", "latD", up("latD", 1.5, 45), " s") + row("Gainage côté gauche", "latG", up("latG", 1.5, 45), " s") +
+    row("Doigts-sol", "sol", down("sol", 4), " cm") + row("Mains dans le dos, droite", "mainsD", down("mainsD", 4), " cm") + row("Mains dans le dos, gauche", "mainsG", down("mainsG", 4), " cm") +
+    row("Chaussettes (facilité)", "chauss", isNum(first("chauss")) ? Math.min(10, first("chauss") + 3) : null, "/10") +
     row("Assis-debout 30 s", "levers", isNum(first("levers")) ? first("levers") + 3 : null, "") +
-    row("Équilibre droit", "equiD", up("equiD", 1.5, 45), " s") + row("Équilibre gauche", "equiG", up("equiG", 1.5, 45), " s") +
+    row("Équilibre droit", "equiD", up("equiD", 1.5, 30), " s") + row("Équilibre gauche", "equiG", up("equiG", 2, 30), " s") +
     "</tbody></table></div><p class=\"small muted mt\">Les cibles se calculent à partir de tes propres tests.</p>";
-  if (tests.length) h += histTable("tests", [["sol", "Doigts-sol"], ["mainsD", "Mains D"], ["mainsG", "Mains G"], ["levers", "Levers"], ["equiD", "Équi. D"], ["equiG", "Équi. G"], ["dosT", "Dos"], ["planche", "Planche"], ["latD", "Côté D"], ["latG", "Côté G"]]);
-  const metrics = [["sol", "Doigts-sol", " cm"], ["dos", "Douleur du dos", "/10"], ["dosT", "Endurance du dos", " s"], ["planche", "Planche", " s"], ["levers", "Assis-debout", ""], ["mmKg", "Muscle", " kg"], ["poids", "Poids", " kg"]];
+  if (tests.length) h += histTable("tests", [["sol", "Doigts-sol"], ["mainsD", "Mains D"], ["mainsG", "Mains G"], ["levers", "Levers"], ["equiD", "Équi. D"], ["equiG", "Équi. G"], ["chauss", "Chauss."], ["dosT", "Dos"], ["planche", "Planche"], ["latD", "Côté D"], ["latG", "Côté G"]]);
+  const metrics = [["sol", "Doigts-sol", " cm"], ["dos", "Douleur", "/10"], ["chauss", "Chaussettes", "/10"], ["equiG", "Équilibre gauche", " s"], ["levers", "Assis-debout", ""], ["mmKg", "Muscle", " kg"], ["poids", "Poids", " kg"]];
   const cur = metrics.find(m => m[0] === S.metric) || metrics[0];
   h += '<h2>Courbe</h2><div class="card chart"><div class="row" role="group" aria-label="Mesure affichée">' + metrics.map(m => '<button type="button" class="chip' + (m[0] === cur[0] ? " sel" : "") + '" data-act="metric" data-m="' + m[0] + '" aria-pressed="' + (m[0] === cur[0]) + '">' + m[1] + "</button>").join("") + '</div><div class="mt">' + chartSvg(metricSeries(cur[0]), cur[2]) + "</div></div>";
   h += '<h2>Ton calendrier</h2><div class="card">' + heatmap() + "</div>";
@@ -1593,7 +1585,7 @@ function vPlus() {
     '<label class="toggle" for="n-bilan"><input type="checkbox" id="n-bilan" data-act="notif" data-k="bilan"' + (n.bilan ? " checked" : "") + "><span>Petit bilan le dimanche soir</span></label>" +
     '<p class="small muted">Un rappel par jour de séance au maximum. Il peut arriver un peu après l\'heure choisie.</p></div>';
   h += '<h2>Prendre soin de son dos</h2><div class="card stack"><ul class="plain"><li><b>Continuer à bouger :</b> une douleur de dos ordinaire passe mieux en restant actif qu\'en restant allongé.</li><li><b>Se lever souvent :</b> 2 minutes debout toutes les 45 minutes quand tu es assis longtemps.</li><li><b>Porter :</b> charge près du corps, plie les hanches et les genoux, ne tourne pas le buste en soulevant.</li><li><b>Marcher :</b> 20 à 30 minutes les jours sans séance, quand tu peux.</li></ul></div>';
-  h += '<h2>Quand demander un avis</h2><div class="card stack"><p><strong>Appelle le 15 tout de suite</strong> en cas de difficulté à uriner ou à te retenir, d\'engourdissement de l\'entrejambe, de faiblesse dans une ou deux jambes, ou de douleur dans la poitrine.</p><p><strong>Vois ton médecin</strong> si la douleur descend dans une jambe, arrive après une chute, te réveille la nuit, s\'accompagne de fièvre, ou dure plus de 4 semaines.</p><p class="small muted">Cette app aide à s\'entraîner. Elle ne remplace ni un médecin ni un kiné.</p></div>';
+  h += '<h2>Quand demander un avis</h2><div class="card stack"><p><strong>Appelle le 15 tout de suite</strong> en cas de difficulté à uriner ou à te retenir, d\'engourdissement de l\'entrejambe, de faiblesse soudaine dans un bras ou une jambe, ou de douleur dans la poitrine.</p><p><strong>Vois ton médecin rapidement</strong> si la force d\'un bras ou d\'une jambe baisse, si tes mains deviennent maladroites ou ta marche instable, ou si la douleur descend dans un bras ou une jambe, arrive après une chute, te réveille la nuit, s\'accompagne de fièvre, ou dure plus de 4 semaines.</p><p class="small muted">Cette app aide à s\'entraîner. Elle ne remplace ni un médecin ni un kiné.</p></div>';
   h += '<h2>Les 4 règles</h2><div class="card"><ol class="rules"><li>2 séances par semaine, 3 au maximum.</li><li>Au moins un jour entre deux séances.</li><li>Jour sans envie : fais juste les deux premiers exercices.</li><li>Douleur au-delà de 3 sur 10 : on réduit, on ne force pas.</li></ol></div>';
   h += "<h2>Avant de commencer</h2>" + todoCard();
   return h;

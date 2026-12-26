@@ -16,9 +16,8 @@ const GPS_STEPS_FROM = "2026-12-26";
 const PRENOM = "Pascal";
 
 /* ---------- Programme ---------- */
-const START = new Date(2026, 11, 28); // lundi 28 décembre 2026 = semaine 1
-const END_LABEL = "21 mars";
-const BILAN_DATES = ["2027-01-25", "2027-02-22", "2027-03-22"];
+const FIRST = "2026-12-28"; // au plus tôt, la semaine 1 commence ce lundi
+let START, END_LABEL, BILAN_DATES; // calculés par setStart() : le programme attend l'accord du médecin ou du kiné
 const JOURS = ["Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi","Dimanche"];
 const JOURS_C = ["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"];
 const MOIS = ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
@@ -26,7 +25,7 @@ const MOIS_C = ["janv.","févr.","mars","avr.","mai","juin","juil.","août","sep
 
 /* muscu:true dans type = séance guidée. doux:true = séance possible un jour où le dos est sensible. */
 const ACT = {
-  D: { nom:"Dos solide", sous:"Dos, ventre, fessiers", lieu:"Maison, sur un tapis", duree:"≈ 15 min", type:"muscu", warm:true },
+  D: { nom:"Dos solide", sous:"Dos, ventre, fessiers", lieu:"Maison, sur un tapis", duree:"15 à 20 min", type:"muscu", warm:true },
   S: { nom:"Souplesse", sous:"Dos, hanches, jambes", lieu:"Maison, sur un tapis", duree:"≈ 15 min", type:"muscu", warm:true },
   E: { nom:"Séance douce", sous:"L'essentiel, facultative", lieu:"Maison, sur un tapis", duree:"≈ 6 min", type:"muscu", doux:true },
   MARCHE: { nom:"Marche", sous:"", lieu:"Dehors, à ton rythme", duree:"20 à 30 min", type:"cardio" }
@@ -55,10 +54,11 @@ const X = {
   equi: { nom:"Équilibre avec appui", detail:"les deux mains sur un meuble stable", series:1, min:20, max:30, u:"s/côté", repos:0, c:"Plan de travail ou meuble lourd, jamais une chaise légère. Regard fixe, lève un pied de quelques centimètres. Garde les mains posées. Si la tête tourne, repose le pied et assieds-toi.", v:"equilibre-appui", yt:"équilibre une jambe appui plan de travail" }
 };
 const ex = (id, k, o) => Object.assign({ id: id }, X[k], o || {});
+const RELEVE = " Pour te relever ensuite : roule sur le côté, assieds-toi un instant, puis debout.";
 const EX = {
-  D: [ ex("d1","rot"), ex("d2","marche"), ex("d3","pont"), ex("d4","chaise"), ex("d5","genou",{ series:1 }), ex("d6","isch",{ series:1 }) ],
-  S: [ ex("s1","rot"), ex("s2","genou"), ex("s3","isch"), ex("s4","fess"), ex("s5","psoas"), ex("s6","pont",{ series:1 }), ex("s7","equi") ],
-  E: [ ex("e1","rot"), ex("e2","genou",{ series:1 }), ex("e3","pont",{ series:1 }) ]
+  D: [ ex("d1","chaise"), ex("d2","rot"), ex("d3","marche"), ex("d4","pont"), ex("d5","genou",{ series:1 }), ex("d6","isch",{ series:1, c:X.isch.c + RELEVE }) ],
+  S: [ ex("s1","rot"), ex("s2","genou"), ex("s3","isch"), ex("s4","fess"), ex("s5","pont",{ series:1, c:X.pont.c + RELEVE }), ex("s6","psoas"), ex("s7","equi") ],
+  E: [ ex("e1","rot"), ex("e2","genou",{ series:1 }), ex("e3","pont",{ series:1, c:X.pont.c + RELEVE }) ]
 };
 const LIB_ORDER = ["D","S","E"];
 
@@ -69,7 +69,7 @@ const TODO = [
   { id:"t-coin", txt:"Préparer le coin séance : tapis, chaise solide, serviette, coussin" }
 ];
 
-const DEFAULT_REGLAGES = { heureSeance:"18:30", heureBilan:"19:00", notifs:{ seance:true, bilan:true } };
+const DEFAULT_REGLAGES = { heureSeance:"11:00", heureBilan:"17:00", notifs:{ seance:true, bilan:true } };
 const SEED = {
   profil: { prenom:PRENOM, _t:0 },
   reglages: Object.assign({}, DEFAULT_REGLAGES, { _t:0 })
@@ -112,6 +112,19 @@ for (const k in SEED) if (!state.docs[k]) state.docs[k] = clone(SEED[k]);
 if (!state.pas) state.pas = {};
 if (!state.meta) state.meta = {};
 const D = id => state.docs[id];
+const accordOk = () => !!((D("todo") || {}).done || {})["t-accord"];
+/* Semaine 1 = le lundi où l'accord est coché, sinon le lundi suivant. Tant qu'il manque, le départ recule. */
+function setStart() {
+  const d = D("depart"), now = new Date(), mon = mondayOf(now);
+  let k = d && d.d;
+  if (!k) k = ymd(dayIdx(now) === 0 ? mon : addDays(mon, 7));
+  if (k < FIRST) k = FIRST;
+  START = parseYmd(k);
+  const end = addDays(START, 83);
+  END_LABEL = end.getDate() + " " + MOIS[end.getMonth()];
+  BILAN_DATES = [28, 56, 84].map(n => ymd(addDays(START, n)));
+}
+setStart();
 function saveLocal() { lsSet(LS, JSON.stringify(state)); }
 function write(id, data) { data._t = Date.now(); state.docs[id] = data; saveLocal(); scheduleSync(); }
 const token = () => lsGet(LS_TOK) || "";
@@ -151,6 +164,7 @@ function mergeRemote(rdocs) {
     const r = rdocs[id], l = state.docs[id];
     if (r && typeof r === "object" && (!l || (r._t || 0) > (l._t || 0))) { state.docs[id] = r; changed = true; }
   }
+  if (changed) setStart();
   return changed;
 }
 function localAhead(rdocs) {
@@ -166,6 +180,7 @@ async function sync() {
   try {
     for (let attempt = 0; attempt < 3; attempt++) {
       const f = await getFile(DATA_FILE);
+      if (!f.sha) throw { code: 404 }; // le fichier existe toujours : 404 = token sans accès au dépôt
       const rdocs = (f.json && f.json.docs) || {};
       if (mergeRemote(rdocs)) { saveLocal(); renderSoft(); }
       if (!localAhead(rdocs)) break;
@@ -175,16 +190,23 @@ async function sync() {
       } catch (e) { if (e && (e.code === 409 || e.code === 422) && attempt < 2) continue; throw e; }
     }
     state.meta.lastSync = new Date().toISOString(); saveLocal();
+    S.syncMsg = "";
     setSync("ok");
   } catch (e) {
     const c = e && e.code;
+    S.syncMsg = tokHelp(c);
     setSync(c === 401 || c === 403 || c === 404 ? "badtoken" : "offline");
   } finally {
     syncing = false;
     if (syncAgain) { syncAgain = false; scheduleSync(800); }
   }
 }
-function setSync(s) { S.sync = s; renderStatus(); }
+function tokHelp(c) {
+  return c === 401 ? "Token refusé : il est mal copié, supprimé ou expiré."
+    : c === 404 ? "Ce token ne voit pas le bon dépôt. Dans « Repository access », il faut « Only select repositories » puis suivi-muscu-data."
+    : c === 403 ? "Ce token n'a pas le droit d'enregistrer. Dans « Permissions », il faut Contents sur « Read and write »." : "";
+}
+function setSync(s) { S.sync = s; renderStatus(); if (s !== "sync" && S.view === "plus" && $app) renderSoft(); }
 const $status = document.getElementById("status");
 function renderStatus() {
   const map = { local:["Local","local"], sync:["Synchro…","sync"], ok:["Synchronisé","ok"], offline:["Hors ligne","local"], badtoken:["Token refusé","err"] };
@@ -197,7 +219,11 @@ $status.addEventListener("click", () => { if (token()) sync(); else { location.h
 /* ---------- Planning ---------- */
 const cleanPlan = p => p.map(d => (Array.isArray(d) ? d : []).filter(c => ACT[c]));
 function template() { const p = D("planning"); return (p && Array.isArray(p.days) && p.days.length === 7) ? cleanPlan(p.days) : DEFAULT_PLAN.map(d => d.slice()); }
-function planFor(mk) { if (mk < ymd(START)) return [[], [], [], [], [], [], []]; const w = D("w-" + mk); return (w && Array.isArray(w.planning) && w.planning.length === 7) ? cleanPlan(w.planning) : template(); }
+function planFor(mk) {
+  const w = D("w-" + mk);
+  if (w && Array.isArray(w.planning) && w.planning.length === 7) return cleanPlan(w.planning);
+  return mk < ymd(START) ? [[], [], [], [], [], [], []] : template();
+}
 function hasOverride(mk) { const w = D("w-" + mk); return !!(w && Array.isArray(w.planning)); }
 function doneCounts(mon) {
   const c = {};
@@ -913,7 +939,7 @@ function renderPlay() {
   $play.hidden = false;
   document.body.style.overflow = "hidden";
   const v = $play.querySelector("video");
-  if (v) { v.addEventListener("error", () => { const box = v.closest(".pvid"); if (box) box.innerHTML = '<a class="pvid-yt" href="' + ytLink(box.dataset.yt || "") + '" target="_blank" rel="noopener">▶ Voir la technique sur YouTube</a>'; }); try { v.play(); } catch (e) {} }
+  if (v) { v.addEventListener("error", () => { const box = v.closest(".pvid"); if (box) box.innerHTML = '<a class="pvid-yt" href="' + ytLink(box.dataset.yt || "") + '" target="_blank" rel="noopener">▶ Voir la technique sur YouTube</a>'; }); const pl = v.play(); if (pl && pl.catch) pl.catch(() => {}); }
 }
 function tickPlay() {
   if (!play || !play.open) return;
@@ -960,7 +986,7 @@ function validateSet() {
   if (x.ex.kg) { const kEl = document.getElementById("p-kg"); const kv = toNum(kEl && kEl.value); if (isNum(kv)) { doc.kg = doc.kg || {}; doc.kg[x.ex.id] = kv; } }
   const best = bestBefore(x.ex.id, play.date);
   playFlash = "";
-  if (best != null && play.val > best) {
+  if (best != null && play.val > best && play.val <= x.ex.max) {
     doc.prs = Array.isArray(doc.prs) ? doc.prs : [];
     if (doc.prs.indexOf(x.ex.id) < 0) doc.prs.push(x.ex.id);
     playFlash = x.ex.fin ? "🏆 Record de pompes d'affilée : " + (play.val + 1) + " (avant : " + (best + 1) + ")" : "🏆 Nouveau record sur " + x.ex.nom + " : " + play.val + " (avant : " + best + ")";
@@ -1085,14 +1111,14 @@ function perfectWeeks() {
 function countDone(code) { let n = 0; for (const id in state.docs) if (id.slice(0, 2) === "j-") { const f = (state.docs[id] || {}).fait || {}; if (f[code]) n++; } return n; }
 function badges() {
   const m = musclDoneCount(), pr = allSessions().some(s => Array.isArray(s.prs) && s.prs.length), pw = perfectWeeks(), d = countDone("D"), sp = countDone("S");
-  const t = items("tests").filter(x => isNum(x.sol)).sort(byDate), gain = t.length > 1 ? t[0].sol - t[t.length - 1].sol : 0;
+  const t = items("tests").filter(x => isNum(x.sol)).sort(byDate), sol = t.length ? t[t.length - 1].sol : null;
   return [
     { ic: "🎯", nom: "Première séance", ok: m >= 1, info: m >= 1 ? "Débloqué" : "Termine ta première séance" },
     { ic: "📅", nom: "Semaine complète", ok: pw >= 1, info: pw >= 1 ? pw + " semaine" + (pw > 1 ? "s" : "") : "Les 2 séances d'une semaine" },
     { ic: "🔥", nom: "4 semaines complètes", ok: pw >= 4, info: Math.min(pw, 4) + "/4" },
     { ic: "🧱", nom: "10 séances dos", ok: d >= 10, info: Math.min(d, 10) + "/10" },
     { ic: "🤸", nom: "10 séances souplesse", ok: sp >= 10, info: Math.min(sp, 10) + "/10" },
-    { ic: "📏", nom: "5 cm gagnés vers le sol", ok: gain >= 5, info: Math.max(0, Math.min(5, Math.round(gain))) + "/5 cm" },
+    { ic: "📏", nom: "Doigts au sol", ok: sol != null && sol <= 0, info: sol == null ? "Fais le test doigts-sol" : sol <= 0 ? "Débloqué" : "Encore " + fmt(sol) + " cm" },
     { ic: "🏆", nom: "Premier record", ok: pr, info: pr ? "Débloqué" : "Bats un record en séance" },
     { ic: "🏅", nom: "24 séances", ok: m >= 24, info: Math.min(m, 24) + "/24" }
   ];
@@ -1143,7 +1169,7 @@ function kmBars() {
     '</div><div class="heat-leg"><span><i class="lg wk"></i>à pied</span><span><i class="lg bk"></i>à vélo</span></div>';
 }
 const MOTIV = [
-  "Vingt minutes, deux fois par semaine : la régularité fait le travail.",
+  "Un quart d'heure, deux fois par semaine : la régularité fait le travail.",
   "Un étirement tire, il ne fait pas mal.",
   "Un dos solide, c'est aussi des fesses et un ventre solides.",
   "Une séance ratée se décale, elle ne se rattrape pas en double.",
@@ -1188,7 +1214,7 @@ function todoCard() {
   const n = TODO.filter(x => done[x.id]).length;
   return '<div class="card"><div class="between"><h3>Avant de commencer</h3><span class="pill ' + (n === TODO.length ? "good" : "") + '">' + n + "/" + TODO.length + "</span></div>" +
     '<div class="todo">' + TODO.map(x => '<label for="' + x.id + '"><input type="checkbox" id="' + x.id + '" data-act="todo" data-id="' + x.id + '"' + (done[x.id] ? " checked" : "") + "><span>" + esc(x.txt) + "</span></label>").join("") + "</div>" +
-    '<p class="small muted mt">Les tests sont expliqués dans <a href="#progres">Progrès</a>. La première séance attend l\'accord du médecin ou du kiné.</p></div>';
+    '<p class="small muted mt">Les tests sont expliqués dans <a href="#progres">Progrès</a>. Les 12 semaines démarrent le lundi après l\'accord du médecin ou du kiné : tu ne perds rien à l\'attendre.</p></div>';
 }
 function videoBlock(ex, key) {
   if (!S.vid[key]) return "";
@@ -1225,7 +1251,7 @@ function sessionBody(code, t) {
       '<div class="sets">' + inputs + "</div>" +
       '<div class="row">' + btns + "</div>" +
       (last ? '<div class="last">Dernière fois (' + fdate(last.date) + ") : " + last.v.map(x => isNum(x) ? x : "–").join(" · ") + "</div>" : "") +
-      (shouldLevelUp(ex, last) ? '<div class="up">' + (ex.kg ? "Haut de fourchette atteint : ajoute 2,5 à 5 kg la prochaine fois." : "Haut de fourchette atteint : garde ce niveau, et tiens la position 1 ou 2 secondes de plus.") + "</div>" : "") +
+      (shouldLevelUp(ex, last) ? '<div class="up">' + (ex.kg ? "Haut de fourchette atteint : ajoute 2,5 à 5 kg la prochaine fois." : "Haut de fourchette atteint : garde ce niveau et fais le geste plus lentement.") + "</div>" : "") +
       "</div>";
   });
   h += "</div>";
@@ -1295,10 +1321,12 @@ function heroCard(code, t, j, isExtra) {
       '<p class="small muted">' + esc(a.lieu) + " · " + esc(a.duree) + " · " + plan.length + " exercices · " + tot + " séries</p>" +
       '<div class="ex-chips">' + plan.map(x => "<span>" + esc(x.ex.nom) + "</span>").join("") + "</div>";
     if (dn) h += '<div class="bar mt"><i style="width:' + Math.round(dn / tot * 100) + '%"></i></div><p class="small muted">' + dn + "/" + tot + " séries déjà faites</p>";
-    if (!((D("todo") || {}).done || {})["t-accord"]) return h + '<div class="warnbox mt"><b>Avant ta première séance</b><br>Montre les exercices (onglet Séances) à ton médecin ou à ton kiné. La séance se débloque avec son accord.</div><div class="todo mt"><label for="feu-vert"><input type="checkbox" id="feu-vert" data-act="todo" data-id="t-accord"><span>Mon médecin ou mon kiné est d\'accord</span></label></div></div>';
+    if (!accordOk()) return h + '<div class="warnbox mt"><b>Avant ta première séance</b><br>Montre les exercices (onglet Séances) à ton médecin ou à ton kiné. La séance se débloque avec son accord.</div><div class="todo mt"><label for="feu-vert"><input type="checkbox" id="feu-vert" data-act="todo" data-id="t-accord"><span>Mon médecin ou mon kiné est d\'accord</span></label></div></div>';
     const pain = isNum(j.dos) ? j.dos : null, n3 = sessionsWeek(t) >= MAX_SEM;
+    if (pain == null && !dn) return h + '<p class="warnbox mt">Note d\'abord ta douleur juste au-dessus : la séance se débloque ensuite.</p>' + (isExtra ? '<div class="row mt"><button type="button" class="btn sm quiet" data-act="unextra" data-code="' + code + '" data-date="' + t + '">Retirer</button></div>' : "") + "</div>";
     if (pain != null && pain >= 6) return h + '<p class="warnbox mt">Douleur à ' + pain + "/10 : pas de séance aujourd'hui. Bouge doucement, marche un peu si ça te soulage, et reprends quand tu es à 3 ou moins.</p></div>";
     if (pain != null && pain >= 4 && !a.doux) return h + '<p class="warnbox mt">Douleur à ' + pain + '/10 : remplace par la séance douce, ou décale à demain.</p><button type="button" class="btn big mt" data-act="extra" data-code="E" data-date="' + t + '">Voir la séance douce</button></div>';
+    if (!n3 && !dn && dayStatus(ymd(addDays(parseYmd(t), -1))).doneMuscu) h += '<p class="warnbox mt">Tu as fait une séance hier. Laisse plutôt un jour de repos et décale celle-ci à demain.</p>';
     if (n3 && !dn) h += '<p class="warnbox mt">Tu as déjà fait ' + MAX_SEM + " séances cette semaine : c'est le maximum, repose-toi.</p>";
     h += '<button type="button" class="btn big mt" data-act="play" data-code="' + code + '" data-date="' + t + '">' + (dn || (play && play.code === code && play.date === t) ? "▶ Reprendre la séance" : "▶ Commencer la séance") + "</button>";
   }
@@ -1312,9 +1340,9 @@ function heroCard(code, t, j, isExtra) {
 }
 function dosCard(t) {
   const j = D("j-" + t) || {}, v = isNum(j.dos) ? j.dos : null;
-  const msg = v == null ? "À noter avant chaque séance : l'app adapte ce qu'elle te propose." : v <= 3 ? "Feu vert. Pendant les exercices, reste sous 3 sur 10." : v <= 5 ? "Zone sensible : séance douce seulement, ou repos." : "Pas de séance aujourd'hui. Si ça ne passe pas en quelques jours, vois ton médecin.";
+  const msg = v == null ? "Touche un chiffre : la séance s'adapte, puis se débloque." : v <= 3 ? "Feu vert. Pendant les exercices, reste sous 3 sur 10." : v <= 5 ? "Zone sensible : séance douce seulement, ou repos. Si la douleur monte pendant un exercice, tu arrêtes." : "Pas de séance aujourd'hui. Si ça ne passe pas en quelques jours, vois ton médecin.";
   return '<div class="card"><h3>Ton dos et ta nuque aujourd\'hui</h3><p class="small muted">0 = aucune douleur, 10 = la pire. Note la plus forte des deux.</p><div class="rating dos mt" role="group" aria-label="Douleur au dos">' +
-    Array.from({ length: 11 }, (x, i) => '<button type="button" data-act="dos" data-v="' + i + '" data-date="' + t + '" aria-pressed="' + (v === i) + '">' + i + "</button>").join("") + '</div><p class="small mt">' + msg + "</p></div>";
+    Array.from({ length: 11 }, (x, i) => '<button type="button" data-act="dos" data-v="' + i + '" data-date="' + t + '" aria-pressed="' + (v === i) + '">' + i + "</button>").join("") + '</div><p class="small mt">' + msg + '</p><p class="small muted mt">Moins de force dans un bras ou une jambe aujourd\'hui ? Pas de séance, et parles-en à ton médecin.</p></div>';
 }
 function vToday() {
   const now = new Date(), t = ymd(now), mon = mondayOf(now), di = dayIdx(now), w = weekNum(mon);
@@ -1336,7 +1364,10 @@ function vToday() {
   list.filter(c => ACT[c].type === "muscu").forEach(c => { h += heroCard(c, t, j, extra.indexOf(c) >= 0); });
   list.filter(c => ACT[c].type === "cardio").forEach(c => { h += actCard(c, t, j, extra.indexOf(c) >= 0); });
   if (!list.length) h += '<div class="card"><p class="kicker">Repos</p><h3>Récupère, mais bouge</h3><p class="muted mt">Pas de séance aujourd\'hui. Une marche de 20 minutes est parfaite.</p></div>';
-  if (w <= 0) h += todoCard();
+  if (w <= 0) {
+    if (accordOk()) h += '<div class="card slim"><span>Première séance</span><b>lundi ' + START.getDate() + " " + MOIS[START.getMonth()] + "</b></div>";
+    h += todoCard();
+  }
   const next = BILAN_DATES.find(d => d >= t);
   if (next) { const dd = daysBetween(t, next); h += '<div class="card slim"><span>📊 Prochain bilan Biody</span><b>' + (dd === 0 ? "aujourd'hui" : dd === 1 ? "demain" : "dans " + dd + " jours") + "</b></div>"; }
   const others = ORDER.filter(c => list.indexOf(c) < 0);
@@ -1410,7 +1441,7 @@ function vWeek() {
 function vSessions() {
   const w = weekNum(mondayOf(new Date()));
   let h = '<h2>Les séances</h2><p class="muted">2 séances par semaine, une 3e si tu en as envie, jamais plus. Séries affichées pour cette semaine (' + esc(phase(w).nom) + ").</p>";
-  h += '<div class="card mt"><p><strong>La règle de la douleur :</strong> fourmis, douleur qui descend dans un bras ou une jambe, vertige : tu arrêtes tout de suite. Sinon, 0 à 3 sur 10, tu continues. 4 ou 5, tu réduis l\'amplitude ou tu passes l\'exercice. Au-delà, tu arrêtes. Une gêne qui dure encore le lendemain veut dire que c\'était trop.</p></div>';
+  h += '<div class="card mt"><p><strong>La règle de la douleur :</strong> fourmis, perte de force, douleur qui descend dans un bras ou une jambe, vertige : tu arrêtes tout de suite. Sinon, 0 à 3 sur 10, tu continues. 4 ou 5, tu réduis l\'amplitude ou tu passes l\'exercice. Au-delà, tu arrêtes. Une gêne qui dure encore le lendemain veut dire que c\'était trop.</p></div>';
   h += '<div class="stack mt">';
   LIB_ORDER.forEach(code => {
     const a = ACT[code];
@@ -1492,7 +1523,7 @@ function objRow(label, s, c, t, u, tLabel) {
 }
 const TESTS = [
   ["Doigts-sol", "Debout, jambes tendues, penche-toi doucement et remonte lentement. Mesure les cm entre le bout des doigts et le sol (0 si tu touches)."],
-  ["Mains dans le dos", "Une main par-dessus l'épaule, l'autre par le bas du dos, sans tirer. Mesure les cm entre les doigts (0 si elles se touchent). « Droite » = main droite en haut."],
+  ["Mains dans le dos", "Facultatif : saute-le si la nuque ou un bras est sensible. Une main par-dessus l'épaule, l'autre par le bas du dos, sans tirer. Mesure les cm entre les doigts (0 si elles se touchent). « Droite » = main droite en haut."],
   ["Assis-debout 30 s", "Assis sur une chaise calée contre un mur. Lance un chrono de 30 s : lève-toi complètement, rassieds-toi, et recommence. Le résultat est le nombre de fois où tu t'es mis debout. Arrête si un genou fait mal."],
   ["Équilibre", "Sur un pied, dans un angle de mur ou les mains juste au-dessus d'un meuble stable, avec quelqu'un à côté. Compte les secondes, 45 au maximum."],
   ["Chaussettes", "Mets tes chaussettes comme d'habitude et note la facilité : 0 = impossible seul, 10 = aucun effort."]
@@ -1534,7 +1565,7 @@ function vProgress() {
     '<details class="warm"' + (tests.length ? "" : " open") + '><summary>Comment faire</summary><ol class="rules small">' + TESTS.map(x => "<li><b>" + esc(x[0]) + " :</b> " + esc(x[1]) + "</li>").join("") + "</ol></details></div>" +
     '<div class="mt">' + formHtml("test", TEST_FIELDS, "Enregistrer les tests") + "</div>";
   h += '<h2>Objectifs au ' + END_LABEL + '</h2><div class="card scroll"><table class="tbl"><thead><tr><th>Objectif</th><th>Départ</th><th>Actuel</th><th>Cible</th><th>Avancée</th></tr></thead><tbody>' +
-    row("Doigts-sol", "sol", down("sol", 4), " cm") + row("Mains dans le dos, droite", "mainsD", down("mainsD", 4), " cm") + row("Mains dans le dos, gauche", "mainsG", down("mainsG", 4), " cm") +
+    row("Doigts-sol", "sol", down("sol", 4), " cm") + objRow("Mains dans le dos, droite", first("mainsD"), last("mainsD"), null, " cm", "sans objectif") + objRow("Mains dans le dos, gauche", first("mainsG"), last("mainsG"), null, " cm", "sans objectif") +
     row("Chaussettes (facilité)", "chauss", isNum(first("chauss")) ? Math.min(10, first("chauss") + 3) : null, "/10") +
     row("Assis-debout 30 s", "levers", isNum(first("levers")) ? first("levers") + 3 : null, "") +
     row("Équilibre droit", "equiD", up("equiD", 1.5, 30), " s") + row("Équilibre gauche", "equiG", up("equiG", 2, 30), " s") +
@@ -1566,11 +1597,13 @@ function vPlus() {
   let h = '<h2>Connexion</h2><div class="card stack">';
   if (tok) {
     h += '<p><span class="pill ' + (S.sync === "ok" ? "good" : S.sync === "badtoken" ? "warn" : "") + '">' + esc($status.textContent) + "</span> " + (state.meta.lastSync ? '<span class="small muted">Dernière synchro : ' + fdate(state.meta.lastSync.slice(0, 10)) + " à " + hhmm(state.meta.lastSync) + "</span>" : "") + "</p>";
+    if (S.sync === "badtoken" && S.syncMsg) h += '<p class="warnbox">' + esc(S.syncMsg) + " Touche « Retirer le token », puis colle le bon.</p>";
     h += '<p class="small muted">Tes données sont copiées dans un dépôt privé, séparées de celles de Léopold et de Margaux.</p>';
     h += '<div class="row"><button type="button" class="btn sm" data-act="syncnow">Synchroniser maintenant</button><button type="button" class="btn sm quiet" data-act="logout">Retirer le token</button></div>';
   } else {
     h += "<p>Le token sert à sauvegarder tes données et à recevoir les rappels. Sans lui, l'app marche, mais tout reste sur ce téléphone.</p>";
-    h += '<ol class="rules small"><li>Léopold ouvre <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">la page des tokens GitHub</a>.</li><li>Nom : <code>suivi-pascal</code>, expiration : 1 an.</li><li>Repository access : <strong>Only select repositories</strong> → <code>suivi-muscu-data</code>.</li><li>Permissions → Repository → <strong>Contents : Read and write</strong>.</li><li>Generate token, il te l\'envoie, tu le colles ici.</li></ol>';
+    if (!isStandalone()) h += '<p class="warnbox">Installe d\'abord l\'app (Partager → Sur l\'écran d\'accueil), ouvre-la depuis son icône et colle le token là-bas. Collé dans Safari, il ne suivra pas.</p>';
+    h += '<ol class="rules small"><li>Sur son Mac, Léopold ouvre <a href="https://github.com/settings/personal-access-tokens/new?name=suivi-pascal&amp;target_name=PLe07&amp;expires_in=365&amp;contents=write" target="_blank" rel="noopener">la page des tokens GitHub, déjà remplie</a>.</li><li>Repository access : <strong>Only select repositories</strong> → <code>suivi-muscu-data</code>.</li><li>Il vérifie Permissions : <strong>Contents, Read and write</strong>.</li><li>Generate token. Il copie le code <code>github_pat_…</code>, affiché une seule fois, et te l\'envoie.</li><li>Tu le colles ici, puis vous supprimez le message.</li></ol>';
     h += '<label class="f" for="tok">Token GitHub<input id="tok" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…"></label>';
     h += '<div class="row"><button type="button" class="btn" data-act="savetok">Enregistrer et synchroniser</button>' + (S.msg.tok ? '<span class="small" style="color:var(--crit)">' + esc(S.msg.tok) + "</span>" : "") + "</div>";
   }
@@ -1581,11 +1614,11 @@ function vPlus() {
   if (!tok) h += '<p class="small muted">Enregistre d\'abord le token ci-dessus.</p>';
   if (S.msg.push) h += '<p class="small">' + esc(S.msg.push) + "</p>";
   h += '<label class="toggle" for="n-seance"><input type="checkbox" id="n-seance" data-act="notif" data-k="seance"' + (n.seance ? " checked" : "") + "><span>Rappel les jours de séance</span></label>" +
-    '<label class="f" for="h-seance" style="max-width:220px">À partir de<select id="h-seance" data-act="heure" data-k="heureSeance">' + timeOptions(17 * 60 + 30, 20 * 60, 30, r.heureSeance) + "</select></label>" +
+    '<label class="f" for="h-seance" style="max-width:220px">Pas avant<select id="h-seance" data-act="heure" data-k="heureSeance">' + timeOptions(11 * 60, 19 * 60, 60, r.heureSeance) + "</select></label>" +
     '<label class="toggle" for="n-bilan"><input type="checkbox" id="n-bilan" data-act="notif" data-k="bilan"' + (n.bilan ? " checked" : "") + "><span>Petit bilan le dimanche soir</span></label>" +
-    '<p class="small muted">Un rappel par jour de séance au maximum. Il peut arriver un peu après l\'heure choisie.</p></div>';
+    '<p class="small muted">Un rappel par jour de séance au maximum. Le service gratuit qui l\'envoie n\'est pas ponctuel : il arrive dans la journée ou la soirée, parfois des heures après l\'heure choisie. Pour une heure pile, ajoute une alarme lundi et jeudi dans l\'app Rappels de l\'iPhone.</p></div>';
   h += '<h2>Prendre soin de son dos</h2><div class="card stack"><ul class="plain"><li><b>Continuer à bouger :</b> une douleur de dos ordinaire passe mieux en restant actif qu\'en restant allongé.</li><li><b>Se lever souvent :</b> 2 minutes debout toutes les 45 minutes quand tu es assis longtemps.</li><li><b>Porter :</b> charge près du corps, plie les hanches et les genoux, ne tourne pas le buste en soulevant.</li><li><b>Marcher :</b> 20 à 30 minutes les jours sans séance, quand tu peux.</li></ul></div>';
-  h += '<h2>Quand demander un avis</h2><div class="card stack"><p><strong>Appelle le 15 tout de suite</strong> en cas de difficulté à uriner ou à te retenir, d\'engourdissement de l\'entrejambe, de faiblesse soudaine dans un bras ou une jambe, ou de douleur dans la poitrine.</p><p><strong>Vois ton médecin rapidement</strong> si la force d\'un bras ou d\'une jambe baisse, si tes mains deviennent maladroites ou ta marche instable, ou si la douleur descend dans un bras ou une jambe, arrive après une chute, te réveille la nuit, s\'accompagne de fièvre, ou dure plus de 4 semaines.</p><p class="small muted">Cette app aide à s\'entraîner. Elle ne remplace ni un médecin ni un kiné.</p></div>';
+  h += '<h2>Quand demander un avis</h2><div class="card stack"><p><strong>Appelle le 15 tout de suite</strong> en cas de difficulté à uriner ou à te retenir, d\'engourdissement de l\'entrejambe, de faiblesse soudaine dans un bras ou une jambe, ou de douleur dans la poitrine.</p><p><strong>Vois ton médecin rapidement</strong> si la force d\'un bras ou d\'une jambe baisse, même seulement quand tu as mal, si tes mains deviennent maladroites ou ta marche instable, ou si la douleur descend dans un bras ou une jambe, arrive après une chute, te réveille la nuit, s\'accompagne de fièvre, ou dure plus de 4 semaines.</p><p class="small muted">Cette app aide à s\'entraîner. Elle ne remplace ni un médecin ni un kiné.</p></div>';
   h += '<h2>Les 4 règles</h2><div class="card"><ol class="rules"><li>2 séances par semaine, 3 au maximum.</li><li>Au moins un jour entre deux séances.</li><li>Jour sans envie : fais juste les deux premiers exercices.</li><li>Douleur au-delà de 3 sur 10 : on réduit, on ne force pas.</li></ol></div>';
   h += "<h2>Avant de commencer</h2>" + todoCard();
   return h;
@@ -1621,7 +1654,7 @@ async function enablePush() {
     S.push = { supported: true, sub: true };
     S.msg.push = "C'est activé. Envoie-toi une notif de test pour vérifier.";
   } catch (e) {
-    S.msg.push = (e && e.message) ? e.message : (e && e.code === 401 ? "Token refusé : vérifie-le." : "Échec de l'activation, réessaie.");
+    S.msg.push = (e && e.message) ? e.message : (tokHelp(e && e.code) || "Échec de l'activation, réessaie avec une bonne connexion.");
   }
   render();
 }
@@ -1629,7 +1662,7 @@ async function testPush() {
   S.msg.push = "Envoi demandé… la notif arrive en général en moins d'une minute.";
   render();
   try { await dispatch("test", { app: "pascal", at: new Date().toISOString() }); }
-  catch (e) { S.msg.push = "Échec de l'envoi (" + (e && e.code) + "). Vérifie le token."; render(); }
+  catch (e) { S.msg.push = tokHelp(e && e.code) || "Échec de l'envoi, réessaie avec une bonne connexion."; render(); }
 }
 
 /* ---------- Actions ---------- */
@@ -1705,7 +1738,9 @@ $app.addEventListener("click", e => {
     case "savetok": {
       const v = (document.getElementById("tok").value || "").trim();
       if (!/^(github_pat_|ghp_)[A-Za-z0-9_]+$/.test(v)) { S.msg.tok = "Ce token ne ressemble pas à un token GitHub (il commence par github_pat_)."; render(); break; }
-      lsSet(LS_TOK, v); S.msg.tok = ""; render(); sync(); break;
+      lsSet(LS_TOK, v); S.msg.tok = ""; S.msg.push = ""; S.syncMsg = "";
+      write("appareil", { vu: new Date().toISOString() }); // force une écriture : un token en lecture seule est repéré tout de suite
+      render(); sync(); break;
     }
     case "logout": lsDel(LS_TOK); setSync("local"); render(); break;
     case "syncnow": sync(); break;
@@ -1748,7 +1783,14 @@ $app.addEventListener("change", e => {
   if (ds.act === "todo") {
     const t = clone(D("todo")); t.done = t.done || {};
     if (el.checked) t.done[ds.id] = true; else delete t.done[ds.id];
-    write("todo", t); render();
+    write("todo", t);
+    if (ds.id === "t-accord") {
+      const dep = D("depart") || {};
+      if (el.checked && !dep.d) write("depart", { d: ymd(START) });
+      else if (!el.checked && dep.d && !musclDoneCount()) write("depart", { d: null });
+      setStart();
+    }
+    render();
   } else if (ds.act === "notif") {
     const r = clone(D("reglages")); r.notifs = Object.assign({}, DEFAULT_REGLAGES.notifs, r.notifs || {}); r.notifs[ds.k] = el.checked;
     write("reglages", r);
@@ -1802,7 +1844,7 @@ window.addEventListener("online", () => scheduleSync(500));
 
 /* Changement de jour pendant que l'app reste ouverte */
 let shownDay = todayKey();
-setInterval(() => { const t = todayKey(); if (t !== shownDay) { shownDay = t; renderSoft(); } }, 60000);
+setInterval(() => { const t = todayKey(); if (t !== shownDay) { shownDay = t; setStart(); renderSoft(); } }, 60000);
 
 /* ---------- Démarrage ---------- */
 if ("serviceWorker" in navigator) {

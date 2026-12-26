@@ -32,4 +32,4 @@ Dans le dossier [`margaux/`](margaux/) : **https://ple07.github.io/suivi-muscu/m
 
 ## App de Pascal
 
-Dans le dossier [`pascal/`](pascal/) : **https://ple07.github.io/suivi-muscu/pascal/** (dos et souplesse, 2 séances courtes par semaine, une 3e facultative). Données : `data/pascal.json` du dépôt privé ; rappels : `scripts/notify-pascal.mjs`.
+Dans le dossier [`pascal/`](pascal/) : **https://ple07.github.io/suivi-muscu/pascal/** (dos et souplesse, 2 séances courtes par semaine, une 3e facultative). Données : `data/pascal.json` du dépôt privé ; rappels : `scripts/notify-pascal.mjs`, lancé par `rappels-pascal.yml`.

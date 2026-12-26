@@ -1,4 +1,4 @@
-/* Suivi Pascal — app installable (PWA), sur la même base que les apps de Léopold et de Margaux.
+/* Suivi Pascal — app installable (PWA), sur la même base que les autres apps du dépôt.
    Programme de 12 semaines, volontairement court : dos solide, souplesse, et le minimum pour rester en forme.
    2 séances par semaine, une 3e facultative.
    Données : localStorage sur le téléphone, synchronisées avec le dépôt privé PLe07/suivi-muscu-data
@@ -1598,12 +1598,12 @@ function vPlus() {
   if (tok) {
     h += '<p><span class="pill ' + (S.sync === "ok" ? "good" : S.sync === "badtoken" ? "warn" : "") + '">' + esc($status.textContent) + "</span> " + (state.meta.lastSync ? '<span class="small muted">Dernière synchro : ' + fdate(state.meta.lastSync.slice(0, 10)) + " à " + hhmm(state.meta.lastSync) + "</span>" : "") + "</p>";
     if (S.sync === "badtoken" && S.syncMsg) h += '<p class="warnbox">' + esc(S.syncMsg) + " Touche « Retirer le token », puis colle le bon.</p>";
-    h += '<p class="small muted">Tes données sont copiées dans un dépôt privé, séparées de celles de Léopold et de Margaux.</p>';
+    h += '<p class="small muted">Tes données sont copiées dans un dépôt privé, dans un fichier à part.</p>';
     h += '<div class="row"><button type="button" class="btn sm" data-act="syncnow">Synchroniser maintenant</button><button type="button" class="btn sm quiet" data-act="logout">Retirer le token</button></div>';
   } else {
     h += "<p>Le token sert à sauvegarder tes données et à recevoir les rappels. Sans lui, l'app marche, mais tout reste sur ce téléphone.</p>";
     if (!isStandalone()) h += '<p class="warnbox">Installe d\'abord l\'app (Partager → Sur l\'écran d\'accueil), ouvre-la depuis son icône et colle le token là-bas. Collé dans Safari, il ne suivra pas.</p>';
-    h += '<ol class="rules small"><li>Sur son Mac, Léopold ouvre <a href="https://github.com/settings/personal-access-tokens/new?name=suivi-pascal&amp;target_name=PLe07&amp;expires_in=365&amp;contents=write" target="_blank" rel="noopener">la page des tokens GitHub, déjà remplie</a>.</li><li>Repository access : <strong>Only select repositories</strong> → <code>suivi-muscu-data</code>.</li><li>Il vérifie Permissions : <strong>Contents, Read and write</strong>.</li><li>Generate token. Il copie le code <code>github_pat_…</code>, affiché une seule fois, et te l\'envoie.</li><li>Tu le colles ici, puis vous supprimez le message.</li></ol>';
+    h += '<ol class="rules small"><li>Sur son ordinateur, ton fils ouvre <a href="https://github.com/settings/personal-access-tokens/new?name=suivi-pascal&amp;target_name=PLe07&amp;expires_in=365&amp;contents=write" target="_blank" rel="noopener">la page des tokens GitHub, déjà remplie</a>.</li><li>Repository access : <strong>Only select repositories</strong> → <code>suivi-muscu-data</code>.</li><li>Il vérifie Permissions : <strong>Contents, Read and write</strong>.</li><li>Generate token. Il copie le code <code>github_pat_…</code>, affiché une seule fois, et te l\'envoie.</li><li>Tu le colles ici, puis vous supprimez le message.</li></ol>';
     h += '<label class="f" for="tok">Token GitHub<input id="tok" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…"></label>';
     h += '<div class="row"><button type="button" class="btn" data-act="savetok">Enregistrer et synchroniser</button>' + (S.msg.tok ? '<span class="small" style="color:var(--crit)">' + esc(S.msg.tok) + "</span>" : "") + "</div>";
   }

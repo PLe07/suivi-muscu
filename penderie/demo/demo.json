@@ -1,0 +1,625 @@
+{
+ "version": 1,
+ "images": {
+  "base": "base.webp",
+  "d-mariniere": "d-mariniere.webp",
+  "c-mariniere": "c-mariniere.webp",
+  "e-mariniere": "e-mariniere.webp",
+  "r-mariniere": "r-mariniere.webp",
+  "o-mariniere": "o-mariniere.webp",
+  "d-chemise": "d-chemise.webp",
+  "c-chemise": "c-chemise.webp",
+  "e-chemise": "e-chemise.webp",
+  "r-chemise": "r-chemise.webp",
+  "o-chemise": "o-chemise.webp",
+  "d-pull": "d-pull.webp",
+  "c-pull": "c-pull.webp",
+  "e-pull": "e-pull.webp",
+  "r-pull": "r-pull.webp",
+  "o-pull": "o-pull.webp",
+  "d-tshirt": "d-tshirt.webp",
+  "c-tshirt": "c-tshirt.webp",
+  "e-tshirt": "e-tshirt.webp",
+  "r-tshirt": "r-tshirt.webp",
+  "o-tshirt": "o-tshirt.webp",
+  "d-jean": "d-jean.webp",
+  "c-jean": "c-jean.webp",
+  "e-jean": "e-jean.webp",
+  "r-jean": "r-jean.webp",
+  "o-jean": "o-jean.webp",
+  "d-pantalon": "d-pantalon.webp",
+  "c-pantalon": "c-pantalon.webp",
+  "e-pantalon": "e-pantalon.webp",
+  "r-pantalon": "r-pantalon.webp",
+  "o-pantalon": "o-pantalon.webp",
+  "d-jupe": "d-jupe.webp",
+  "c-jupe": "c-jupe.webp",
+  "e-jupe": "e-jupe.webp",
+  "r-jupe": "r-jupe.webp",
+  "o-jupe": "o-jupe.webp",
+  "d-robe": "d-robe.webp",
+  "c-robe": "c-robe.webp",
+  "e-robe": "e-robe.webp",
+  "r-robe": "r-robe.webp",
+  "d-trench": "d-trench.webp",
+  "c-trench": "c-trench.webp",
+  "e-trench": "e-trench.webp",
+  "r-trench": "r-trench.webp",
+  "o-trench": "o-trench.webp",
+  "d-blazer": "d-blazer.webp",
+  "c-blazer": "c-blazer.webp",
+  "e-blazer": "e-blazer.webp",
+  "r-blazer": "r-blazer.webp",
+  "o-blazer": "o-blazer.webp",
+  "d-vertes": "d-vertes.webp",
+  "c-vertes": "c-vertes.webp",
+  "e-vertes": "e-vertes.webp",
+  "r-vertes": "r-vertes.webp",
+  "d-bottines": "d-bottines.webp",
+  "c-bottines": "c-bottines.webp",
+  "e-bottines": "e-bottines.webp",
+  "r-bottines": "r-bottines.webp",
+  "d-sac": "d-sac.webp",
+  "c-sac": "c-sac.webp",
+  "d-echarpe": "d-echarpe.webp",
+  "c-echarpe": "c-echarpe.webp",
+  "d-soutien": "d-soutien.webp",
+  "d-culotte": "d-culotte.webp",
+  "d-chaussettes": "d-chaussettes.webp",
+  "d-pyjama": "d-pyjama.webp"
+ },
+ "docs": {
+  "v-mariniere": {
+   "nom": "Marinière",
+   "cat": "hauts",
+   "sous": "tshirt",
+   "couleurs": [
+    "crème",
+    "marine"
+   ],
+   "photo": "d-mariniere",
+   "decoupe": "d-mariniere",
+   "version": "d-mariniere",
+   "chaleur": 1,
+   "ajout": 100
+  },
+  "v-chemise": {
+   "nom": "Chemise bleu ciel",
+   "cat": "hauts",
+   "sous": "chemise",
+   "couleurs": [
+    "bleu ciel"
+   ],
+   "photo": "d-chemise",
+   "decoupe": "d-chemise",
+   "version": "d-chemise",
+   "chaleur": 1,
+   "ajout": 99
+  },
+  "v-pull": {
+   "nom": "Pull torsadé crème",
+   "cat": "hauts",
+   "sous": "pull",
+   "couleurs": [
+    "crème"
+   ],
+   "photo": "d-pull",
+   "decoupe": "d-pull",
+   "version": "d-pull",
+   "chaleur": 3,
+   "ajout": 98
+  },
+  "v-tshirt": {
+   "nom": "T-shirt bordeaux",
+   "cat": "hauts",
+   "sous": "tshirt",
+   "couleurs": [
+    "bordeaux"
+   ],
+   "photo": "d-tshirt",
+   "decoupe": "d-tshirt",
+   "version": "d-tshirt",
+   "chaleur": 1,
+   "ajout": 97
+  },
+  "v-jean": {
+   "nom": "Jean droit",
+   "cat": "bas",
+   "sous": "jean",
+   "couleurs": [
+    "jean"
+   ],
+   "photo": "d-jean",
+   "decoupe": "d-jean",
+   "version": "d-jean",
+   "chaleur": 2,
+   "ajout": 96
+  },
+  "v-pantalon": {
+   "nom": "Pantalon tailleur noir",
+   "cat": "bas",
+   "sous": "pantalon",
+   "couleurs": [
+    "noir"
+   ],
+   "photo": "d-pantalon",
+   "decoupe": "d-pantalon",
+   "version": "d-pantalon",
+   "chaleur": 2,
+   "ajout": 95
+  },
+  "v-jupe": {
+   "nom": "Jupe plissée camel",
+   "cat": "bas",
+   "sous": "jupe",
+   "couleurs": [
+    "camel"
+   ],
+   "photo": "d-jupe",
+   "decoupe": "d-jupe",
+   "version": "d-jupe",
+   "chaleur": 2,
+   "ajout": 94
+  },
+  "v-robe": {
+   "nom": "Robe portefeuille verte",
+   "cat": "robes",
+   "sous": "robe",
+   "couleurs": [
+    "vert"
+   ],
+   "photo": "d-robe",
+   "decoupe": "d-robe",
+   "version": "d-robe",
+   "chaleur": 2,
+   "ajout": 93
+  },
+  "v-trench": {
+   "nom": "Trench beige",
+   "cat": "manteaux",
+   "sous": "trench",
+   "couleurs": [
+    "beige"
+   ],
+   "photo": "d-trench",
+   "decoupe": "d-trench",
+   "version": "d-trench",
+   "chaleur": 2,
+   "ajout": 92
+  },
+  "v-blazer": {
+   "nom": "Blazer gris",
+   "cat": "manteaux",
+   "sous": "blazer",
+   "couleurs": [
+    "gris"
+   ],
+   "photo": "d-blazer",
+   "decoupe": "d-blazer",
+   "version": "d-blazer",
+   "chaleur": 2,
+   "ajout": 91
+  },
+  "v-vertes": {
+   "nom": "Baskets vertes",
+   "cat": "chaussures",
+   "sous": "baskets",
+   "couleurs": [
+    "vert"
+   ],
+   "photo": "d-vertes",
+   "decoupe": "d-vertes",
+   "version": "d-vertes",
+   "chaleur": 2,
+   "ajout": 90
+  },
+  "v-bottines": {
+   "nom": "Bottines noires",
+   "cat": "chaussures",
+   "sous": "bottines",
+   "couleurs": [
+    "noir"
+   ],
+   "photo": "d-bottines",
+   "decoupe": "d-bottines",
+   "version": "d-bottines",
+   "chaleur": 3,
+   "ajout": 89
+  },
+  "v-sac": {
+   "nom": "Sac camel",
+   "cat": "accessoires",
+   "sous": "sac",
+   "couleurs": [
+    "camel"
+   ],
+   "photo": "d-sac",
+   "decoupe": "d-sac",
+   "version": "d-sac",
+   "chaleur": 2,
+   "ajout": 88
+  },
+  "v-echarpe": {
+   "nom": "Écharpe grise",
+   "cat": "accessoires",
+   "sous": "echarpe",
+   "couleurs": [
+    "gris"
+   ],
+   "photo": "d-echarpe",
+   "decoupe": "d-echarpe",
+   "version": "d-echarpe",
+   "chaleur": 3,
+   "ajout": 87
+  },
+  "v-soutien": {
+   "nom": "Brassière noire",
+   "cat": "dessous",
+   "sous": "brassiere",
+   "couleurs": [
+    "noir"
+   ],
+   "photo": "d-soutien",
+   "decoupe": "d-soutien",
+   "version": "d-soutien",
+   "chaleur": 1,
+   "ajout": 86
+  },
+  "v-culotte": {
+   "nom": "Culotte noire",
+   "cat": "dessous",
+   "sous": "culotte",
+   "couleurs": [
+    "noir"
+   ],
+   "photo": "d-culotte",
+   "decoupe": "d-culotte",
+   "version": "d-culotte",
+   "chaleur": 1,
+   "ajout": 85
+  },
+  "v-chaussettes": {
+   "nom": "Chaussettes grises",
+   "cat": "chaussettes",
+   "sous": "chaussettes",
+   "couleurs": [
+    "gris"
+   ],
+   "photo": "d-chaussettes",
+   "decoupe": "d-chaussettes",
+   "version": "d-chaussettes",
+   "chaleur": 2,
+   "ajout": 84
+  },
+  "v-pyjama": {
+   "nom": "Pyjama marine",
+   "cat": "nuit",
+   "sous": "pyjama",
+   "couleurs": [
+    "marine"
+   ],
+   "photo": "d-pyjama",
+   "decoupe": "d-pyjama",
+   "version": "d-pyjama",
+   "chaleur": 2,
+   "ajout": 83
+  },
+  "profil": {
+   "noms": {
+    "elle": "Emma",
+    "lui": "Hugo"
+   }
+  },
+  "base": {
+   "photo": "base",
+   "decoupe": "base",
+   "version": "base"
+  },
+  "depart": {
+   "items": [
+    "v-mariniere",
+    "v-jean",
+    "v-vertes"
+   ]
+  },
+  "t-1": {
+   "nom": "Bistrot du samedi",
+   "items": [
+    "v-mariniere",
+    "v-jean",
+    "v-trench",
+    "v-vertes",
+    "v-sac"
+   ],
+   "rentre": true,
+   "par": "lui",
+   "ajout": 3
+  },
+  "t-2": {
+   "nom": "Journée au bureau",
+   "items": [
+    "v-chemise",
+    "v-pantalon",
+    "v-blazer",
+    "v-bottines"
+   ],
+   "rentre": true,
+   "par": "elle",
+   "ajout": 2
+  },
+  "t-3": {
+   "nom": "Dîner chez les parents",
+   "items": [
+    "v-robe",
+    "v-bottines"
+   ],
+   "rentre": false,
+   "par": "lui",
+   "ajout": 1
+  }
+ },
+ "jours": [
+  {
+   "dans": 0,
+   "items": [
+    "v-pull",
+    "v-jupe",
+    "v-soutien",
+    "v-culotte",
+    "v-bottines"
+   ],
+   "rentre": false,
+   "par": "lui",
+   "mot": "Le pull que tu aimes, avec la jupe plissée.",
+   "etat": "choisie",
+   "ajout": 1
+  },
+  {
+   "dans": 1,
+   "items": [
+    "v-chemise",
+    "v-jean",
+    "v-trench",
+    "v-vertes",
+    "v-sac"
+   ],
+   "rentre": true,
+   "par": "lui",
+   "mot": "Pluie annoncée demain, prends le trench.",
+   "etat": "proposee",
+   "ajout": 2
+  }
+ ],
+ "atelier": {
+  "couches": {
+   "base|v-mariniere": {
+    "b": "c-mariniere",
+    "x": 311,
+    "y": 330,
+    "w": 486,
+    "h": 516,
+    "v": "d-mariniere",
+    "e": "e-mariniere",
+    "r": {
+     "b": "r-mariniere",
+     "x": 353,
+     "y": 313,
+     "w": 405,
+     "h": 489
+    },
+    "d": "o-mariniere"
+   },
+   "base|v-chemise": {
+    "b": "c-chemise",
+    "x": 311,
+    "y": 290,
+    "w": 481,
+    "h": 557,
+    "v": "d-chemise",
+    "e": "e-chemise",
+    "r": {
+     "b": "r-chemise",
+     "x": 352,
+     "y": 313,
+     "w": 402,
+     "h": 489
+    },
+    "d": "o-chemise"
+   },
+   "base|v-pull": {
+    "b": "c-pull",
+    "x": 311,
+    "y": 330,
+    "w": 480,
+    "h": 517,
+    "v": "d-pull",
+    "e": "e-pull",
+    "r": {
+     "b": "r-pull",
+     "x": 345,
+     "y": 324,
+     "w": 413,
+     "h": 478
+    },
+    "d": "o-pull"
+   },
+   "base|v-tshirt": {
+    "b": "c-tshirt",
+    "x": 332,
+    "y": 329,
+    "w": 446,
+    "h": 464,
+    "court": 1,
+    "v": "d-tshirt",
+    "e": "e-tshirt",
+    "r": {
+     "b": "r-tshirt",
+     "x": 339,
+     "y": 324,
+     "w": 426,
+     "h": 478
+    },
+    "d": "o-tshirt"
+   },
+   "base|v-jean": {
+    "b": "c-jean",
+    "x": 376,
+    "y": 668,
+    "w": 343,
+    "h": 797,
+    "v": "d-jean",
+    "e": "e-jean",
+    "r": {
+     "b": "r-jean",
+     "x": 356,
+     "y": 677,
+     "w": 379,
+     "h": 765
+    },
+    "d": "o-jean"
+   },
+   "base|v-pantalon": {
+    "b": "c-pantalon",
+    "x": 370,
+    "y": 640,
+    "w": 372,
+    "h": 815,
+    "v": "d-pantalon",
+    "e": "e-pantalon",
+    "r": {
+     "b": "r-pantalon",
+     "x": 356,
+     "y": 645,
+     "w": 379,
+     "h": 797
+    },
+    "d": "o-pantalon"
+   },
+   "base|v-jupe": {
+    "b": "c-jupe",
+    "x": 337,
+    "y": 640,
+    "w": 434,
+    "h": 583,
+    "v": "d-jupe",
+    "e": "e-jupe",
+    "r": {
+     "b": "r-jupe",
+     "x": 356,
+     "y": 641,
+     "w": 379,
+     "h": 801
+    },
+    "d": "o-jupe"
+   },
+   "base|v-robe": {
+    "b": "c-robe",
+    "x": 310,
+    "y": 329,
+    "w": 490,
+    "h": 745,
+    "v": "d-robe",
+    "e": "e-robe",
+    "r": {
+     "b": "r-robe",
+     "x": 354,
+     "y": 312,
+     "w": 397,
+     "h": 1130
+    }
+   },
+   "base|v-trench": {
+    "b": "c-trench",
+    "x": 299,
+    "y": 305,
+    "w": 510,
+    "h": 769,
+    "v": "d-trench",
+    "e": "e-trench",
+    "r": {
+     "b": "r-trench",
+     "x": 344,
+     "y": 311,
+     "w": 414,
+     "h": 502
+    },
+    "d": "o-trench"
+   },
+   "base|v-blazer": {
+    "b": "c-blazer",
+    "x": 299,
+    "y": 295,
+    "w": 505,
+    "h": 598,
+    "v": "d-blazer",
+    "e": "e-blazer",
+    "r": {
+     "b": "r-blazer",
+     "x": 345,
+     "y": 313,
+     "w": 414,
+     "h": 500
+    },
+    "d": "o-blazer"
+   },
+   "base|v-vertes": {
+    "b": "c-vertes",
+    "x": 396,
+    "y": 1436,
+    "w": 295,
+    "h": 139,
+    "v": "d-vertes",
+    "e": "e-vertes",
+    "r": {
+     "b": "r-vertes",
+     "x": 395,
+     "y": 1426,
+     "w": 296,
+     "h": 150
+    }
+   },
+   "base|v-bottines": {
+    "b": "c-bottines",
+    "x": 397,
+    "y": 1418,
+    "w": 296,
+    "h": 155,
+    "v": "d-bottines",
+    "e": "e-bottines",
+    "r": {
+     "b": "r-bottines",
+     "x": 396,
+     "y": 1424,
+     "w": 297,
+     "h": 150
+    }
+   },
+   "base|v-sac": {
+    "b": "c-sac",
+    "x": 347,
+    "y": 316,
+    "w": 322,
+    "h": 539,
+    "v": "d-sac"
+   },
+   "base|v-echarpe": {
+    "b": "c-echarpe",
+    "x": 442,
+    "y": 262,
+    "w": 242,
+    "h": 436,
+    "v": "d-echarpe"
+   }
+  },
+  "decoupes": {},
+  "bases": {},
+  "vu": 0,
+  "sait": [
+   "tops",
+   "bottoms",
+   "one-pieces",
+   "shoes",
+   "accessory"
+  ]
+ }
+}

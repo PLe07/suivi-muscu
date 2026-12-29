@@ -356,6 +356,224 @@
    "rentre": false,
    "par": "lui",
    "ajout": 1
+  },
+  "c-base|v-mariniere": {
+   "b": "c-mariniere",
+   "x": 311,
+   "y": 330,
+   "w": 486,
+   "h": 516,
+   "v": "d-mariniere",
+   "e": "e-mariniere",
+   "r": {
+    "b": "r-mariniere",
+    "x": 353,
+    "y": 313,
+    "w": 405,
+    "h": 489
+   },
+   "d": "o-mariniere"
+  },
+  "c-base|v-chemise": {
+   "b": "c-chemise",
+   "x": 311,
+   "y": 290,
+   "w": 481,
+   "h": 557,
+   "v": "d-chemise",
+   "e": "e-chemise",
+   "r": {
+    "b": "r-chemise",
+    "x": 352,
+    "y": 313,
+    "w": 402,
+    "h": 489
+   },
+   "d": "o-chemise"
+  },
+  "c-base|v-pull": {
+   "b": "c-pull",
+   "x": 311,
+   "y": 330,
+   "w": 480,
+   "h": 517,
+   "v": "d-pull",
+   "e": "e-pull",
+   "r": {
+    "b": "r-pull",
+    "x": 345,
+    "y": 324,
+    "w": 413,
+    "h": 478
+   },
+   "d": "o-pull"
+  },
+  "c-base|v-tshirt": {
+   "b": "c-tshirt",
+   "x": 332,
+   "y": 329,
+   "w": 446,
+   "h": 464,
+   "court": 1,
+   "v": "d-tshirt",
+   "e": "e-tshirt",
+   "r": {
+    "b": "r-tshirt",
+    "x": 339,
+    "y": 324,
+    "w": 426,
+    "h": 478
+   },
+   "d": "o-tshirt"
+  },
+  "c-base|v-jean": {
+   "b": "c-jean",
+   "x": 376,
+   "y": 668,
+   "w": 343,
+   "h": 797,
+   "v": "d-jean",
+   "e": "e-jean",
+   "r": {
+    "b": "r-jean",
+    "x": 356,
+    "y": 677,
+    "w": 379,
+    "h": 765
+   },
+   "d": "o-jean"
+  },
+  "c-base|v-pantalon": {
+   "b": "c-pantalon",
+   "x": 370,
+   "y": 640,
+   "w": 372,
+   "h": 815,
+   "v": "d-pantalon",
+   "e": "e-pantalon",
+   "r": {
+    "b": "r-pantalon",
+    "x": 356,
+    "y": 645,
+    "w": 379,
+    "h": 797
+   },
+   "d": "o-pantalon"
+  },
+  "c-base|v-jupe": {
+   "b": "c-jupe",
+   "x": 337,
+   "y": 640,
+   "w": 434,
+   "h": 583,
+   "v": "d-jupe",
+   "e": "e-jupe",
+   "r": {
+    "b": "r-jupe",
+    "x": 356,
+    "y": 641,
+    "w": 379,
+    "h": 801
+   },
+   "d": "o-jupe"
+  },
+  "c-base|v-robe": {
+   "b": "c-robe",
+   "x": 310,
+   "y": 329,
+   "w": 490,
+   "h": 745,
+   "v": "d-robe",
+   "e": "e-robe",
+   "r": {
+    "b": "r-robe",
+    "x": 354,
+    "y": 312,
+    "w": 397,
+    "h": 1130
+   }
+  },
+  "c-base|v-trench": {
+   "b": "c-trench",
+   "x": 299,
+   "y": 305,
+   "w": 510,
+   "h": 769,
+   "v": "d-trench",
+   "e": "e-trench",
+   "r": {
+    "b": "r-trench",
+    "x": 344,
+    "y": 311,
+    "w": 414,
+    "h": 502
+   },
+   "d": "o-trench"
+  },
+  "c-base|v-blazer": {
+   "b": "c-blazer",
+   "x": 299,
+   "y": 295,
+   "w": 505,
+   "h": 598,
+   "v": "d-blazer",
+   "e": "e-blazer",
+   "r": {
+    "b": "r-blazer",
+    "x": 345,
+    "y": 313,
+    "w": 414,
+    "h": 500
+   },
+   "d": "o-blazer"
+  },
+  "c-base|v-vertes": {
+   "b": "c-vertes",
+   "x": 396,
+   "y": 1436,
+   "w": 295,
+   "h": 139,
+   "v": "d-vertes",
+   "e": "e-vertes",
+   "r": {
+    "b": "r-vertes",
+    "x": 395,
+    "y": 1426,
+    "w": 296,
+    "h": 150
+   }
+  },
+  "c-base|v-bottines": {
+   "b": "c-bottines",
+   "x": 397,
+   "y": 1418,
+   "w": 296,
+   "h": 155,
+   "v": "d-bottines",
+   "e": "e-bottines",
+   "r": {
+    "b": "r-bottines",
+    "x": 396,
+    "y": 1424,
+    "w": 297,
+    "h": 150
+   }
+  },
+  "c-base|v-sac": {
+   "b": "c-sac",
+   "x": 347,
+   "y": 316,
+   "w": 322,
+   "h": 539,
+   "v": "d-sac"
+  },
+  "c-base|v-echarpe": {
+   "b": "c-echarpe",
+   "x": 442,
+   "y": 262,
+   "w": 242,
+   "h": 436,
+   "v": "d-echarpe"
   }
  },
  "jours": [
@@ -389,237 +607,5 @@
    "etat": "proposee",
    "ajout": 2
   }
- ],
- "atelier": {
-  "couches": {
-   "base|v-mariniere": {
-    "b": "c-mariniere",
-    "x": 311,
-    "y": 330,
-    "w": 486,
-    "h": 516,
-    "v": "d-mariniere",
-    "e": "e-mariniere",
-    "r": {
-     "b": "r-mariniere",
-     "x": 353,
-     "y": 313,
-     "w": 405,
-     "h": 489
-    },
-    "d": "o-mariniere"
-   },
-   "base|v-chemise": {
-    "b": "c-chemise",
-    "x": 311,
-    "y": 290,
-    "w": 481,
-    "h": 557,
-    "v": "d-chemise",
-    "e": "e-chemise",
-    "r": {
-     "b": "r-chemise",
-     "x": 352,
-     "y": 313,
-     "w": 402,
-     "h": 489
-    },
-    "d": "o-chemise"
-   },
-   "base|v-pull": {
-    "b": "c-pull",
-    "x": 311,
-    "y": 330,
-    "w": 480,
-    "h": 517,
-    "v": "d-pull",
-    "e": "e-pull",
-    "r": {
-     "b": "r-pull",
-     "x": 345,
-     "y": 324,
-     "w": 413,
-     "h": 478
-    },
-    "d": "o-pull"
-   },
-   "base|v-tshirt": {
-    "b": "c-tshirt",
-    "x": 332,
-    "y": 329,
-    "w": 446,
-    "h": 464,
-    "court": 1,
-    "v": "d-tshirt",
-    "e": "e-tshirt",
-    "r": {
-     "b": "r-tshirt",
-     "x": 339,
-     "y": 324,
-     "w": 426,
-     "h": 478
-    },
-    "d": "o-tshirt"
-   },
-   "base|v-jean": {
-    "b": "c-jean",
-    "x": 376,
-    "y": 668,
-    "w": 343,
-    "h": 797,
-    "v": "d-jean",
-    "e": "e-jean",
-    "r": {
-     "b": "r-jean",
-     "x": 356,
-     "y": 677,
-     "w": 379,
-     "h": 765
-    },
-    "d": "o-jean"
-   },
-   "base|v-pantalon": {
-    "b": "c-pantalon",
-    "x": 370,
-    "y": 640,
-    "w": 372,
-    "h": 815,
-    "v": "d-pantalon",
-    "e": "e-pantalon",
-    "r": {
-     "b": "r-pantalon",
-     "x": 356,
-     "y": 645,
-     "w": 379,
-     "h": 797
-    },
-    "d": "o-pantalon"
-   },
-   "base|v-jupe": {
-    "b": "c-jupe",
-    "x": 337,
-    "y": 640,
-    "w": 434,
-    "h": 583,
-    "v": "d-jupe",
-    "e": "e-jupe",
-    "r": {
-     "b": "r-jupe",
-     "x": 356,
-     "y": 641,
-     "w": 379,
-     "h": 801
-    },
-    "d": "o-jupe"
-   },
-   "base|v-robe": {
-    "b": "c-robe",
-    "x": 310,
-    "y": 329,
-    "w": 490,
-    "h": 745,
-    "v": "d-robe",
-    "e": "e-robe",
-    "r": {
-     "b": "r-robe",
-     "x": 354,
-     "y": 312,
-     "w": 397,
-     "h": 1130
-    }
-   },
-   "base|v-trench": {
-    "b": "c-trench",
-    "x": 299,
-    "y": 305,
-    "w": 510,
-    "h": 769,
-    "v": "d-trench",
-    "e": "e-trench",
-    "r": {
-     "b": "r-trench",
-     "x": 344,
-     "y": 311,
-     "w": 414,
-     "h": 502
-    },
-    "d": "o-trench"
-   },
-   "base|v-blazer": {
-    "b": "c-blazer",
-    "x": 299,
-    "y": 295,
-    "w": 505,
-    "h": 598,
-    "v": "d-blazer",
-    "e": "e-blazer",
-    "r": {
-     "b": "r-blazer",
-     "x": 345,
-     "y": 313,
-     "w": 414,
-     "h": 500
-    },
-    "d": "o-blazer"
-   },
-   "base|v-vertes": {
-    "b": "c-vertes",
-    "x": 396,
-    "y": 1436,
-    "w": 295,
-    "h": 139,
-    "v": "d-vertes",
-    "e": "e-vertes",
-    "r": {
-     "b": "r-vertes",
-     "x": 395,
-     "y": 1426,
-     "w": 296,
-     "h": 150
-    }
-   },
-   "base|v-bottines": {
-    "b": "c-bottines",
-    "x": 397,
-    "y": 1418,
-    "w": 296,
-    "h": 155,
-    "v": "d-bottines",
-    "e": "e-bottines",
-    "r": {
-     "b": "r-bottines",
-     "x": 396,
-     "y": 1424,
-     "w": 297,
-     "h": 150
-    }
-   },
-   "base|v-sac": {
-    "b": "c-sac",
-    "x": 347,
-    "y": 316,
-    "w": 322,
-    "h": 539,
-    "v": "d-sac"
-   },
-   "base|v-echarpe": {
-    "b": "c-echarpe",
-    "x": 442,
-    "y": 262,
-    "w": 242,
-    "h": 436,
-    "v": "d-echarpe"
-   }
-  },
-  "decoupes": {},
-  "bases": {},
-  "vu": 0,
-  "sait": [
-   "tops",
-   "bottoms",
-   "one-pieces",
-   "shoes",
-   "accessory"
-  ]
- }
+ ]
 }

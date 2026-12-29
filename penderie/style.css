@@ -197,3 +197,24 @@ ol.etapes{margin:0;padding-left:1.25em;display:grid;gap:7px} ol.etapes a{color:v
   dialog,dialog[open]{margin:auto;border-radius:22px}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after,::backdrop{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* Suivi des essayages, envies, semaine, valises, bilan */
+.suivi{position:absolute;z-index:3;left:14px;top:calc(env(safe-area-inset-top) + 60px);height:36px;border-radius:99px;padding:0 13px 0 9px;display:flex;align-items:center;gap:8px;font-size:.84rem;font-weight:600;font-variant-numeric:tabular-nums}
+.suivi::after{content:"";position:absolute;inset:-4px 0} .suivi svg{width:17px;height:17px} .suivi .file{background:none}
+.piece .envie{position:absolute;right:7px;bottom:7px;width:22px;height:22px;border-radius:22px;background:var(--surface);color:var(--rouge);display:grid;place-items:center} .envie svg{width:13px;height:13px;fill:currentColor}
+.piece .cadre{position:relative}
+.ligne.seule{background:var(--surface);border-radius:16px;margin-top:16px}
+#agenda .liste{background:var(--surface);border-radius:16px}
+.groupe>div:first-child .lien{margin-left:auto;margin-block:-12px}
+.plan{display:grid;gap:14px}
+.jourplan{display:flex;align-items:center;gap:10px}
+.jourplan .image{width:98px;height:142px;flex:none;border-radius:14px;background:linear-gradient(var(--studio1),var(--studio2));position:relative;overflow:hidden}
+.jourplan .image>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transform:scale(1.06)}
+.jourplan .etire{flex:1;min-width:0;display:grid;gap:2px} .jourplan small{color:var(--encre2);font-size:.84rem} .jourplan .petit{margin-top:3px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.jourplan .rond{background:var(--creux);width:40px;height:40px} .jourplan .rond svg{width:18px;height:18px} .jourplan.sans .image{background:var(--creux)} .jourplan.sans [data-autre]{display:none}
+.cocher{flex:1;min-width:0;display:flex;align-items:center;gap:12px;text-align:left;min-height:48px} .cocher[aria-checked=true] .etire{color:var(--encre2);text-decoration:line-through}
+.ligne>.cocher+.rond{margin-right:-8px;color:var(--encre2)} .ligne>.cocher+.rond svg{width:16px;height:16px}
+.vignette{width:40px;height:48px;border-radius:9px;background:var(--tuile2);display:grid;place-items:center;flex:none;overflow:hidden;color:var(--encre2)} .vignette img{width:100%;height:100%;object-fit:contain;padding:3px} .vignette svg{width:17px;height:17px}
+.chiffres{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px} .chiffres div{display:grid;gap:1px} .chiffres b{font-size:1.7rem;line-height:1.1;font-weight:700;letter-spacing:-.022em;font-variant-numeric:tabular-nums} .chiffres span{color:var(--encre2);font-size:.86rem}
+.tons{display:flex;height:34px;border-radius:12px;overflow:hidden;box-shadow:inset 0 0 0 .5px var(--trait)}
+.deux>*,.champ input{min-width:0} .champ input[type=date]{display:block;-webkit-min-logical-width:0}

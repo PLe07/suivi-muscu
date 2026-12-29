@@ -1,0 +1,12 @@
+{
+  // Penderie : le coffre et l'essayage, sur un compte Cloudflare gratuit.
+  "name": "penderie",
+  "main": "index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "ai": { "binding": "AI" },
+  "images": { "binding": "IMAGES" },
+  "durable_objects": { "bindings": [{ "name": "COFFRE", "class_name": "Coffre" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Coffre"] }],
+  "observability": { "enabled": false }
+}

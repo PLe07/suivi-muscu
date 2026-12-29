@@ -112,3 +112,6 @@ export function accorder(k, g = "m") {
   if (g === "fp") return FEM[k] ? FEM[k] + "s" : PLUR[k] || k;
   return k;
 }
+/* La façon de rendre une pièce sur la photo ; rien pour ce qui reste à plat. */
+const SORTES = { hauts: "haut", manteaux: "manteau", bas: "bas", robes: "robe", chaussures: "chaussures" }, POSES = ["sac", "echarpe", "bonnet", "lunettes"];
+export const sorte = v => v.sous === "gilet" ? "manteau" : v.sous === "jupe" ? "jupe" : SORTES[v.cat] || (v.cat === "accessoires" && POSES.includes(v.sous) ? v.sous : null);

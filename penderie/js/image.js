@@ -34,12 +34,16 @@ function dejaDetouree(c) {
   for (let i = 3; i < p.length; i += 40) if (p[i] < 30) v++;
   return v > p.length / 40 * .05;
 }
-export async function detourer(c) {
+/* Le contour fin vient du service en ligne ; hors ligne, le petit modèle du téléphone prend le relais. */
+export async function detourer(c, enLigne) {
   if (dejaDetouree(c)) return { ...recadrer(c), sur: true };
-  const p = toile(T, T); p.getContext("2d").drawImage(c, 0, 0, T, T);
-  const px = p.getContext("2d").getImageData(0, 0, T, T).data;
-  const masque = await demander(new Uint8ClampedArray(px));
-  const net = affiner(c, masque);
+  let net = null;
+  try { const m = enLigne && await enLigne.masqueEnLigne(c); if (m) net = await enLigne.affiner(c, m); } catch { net = null; }
+  if (!net) {
+    const p = toile(T, T); p.getContext("2d").drawImage(c, 0, 0, T, T);
+    const px = p.getContext("2d").getImageData(0, 0, T, T).data;
+    net = affiner(c, await demander(new Uint8ClampedArray(px)));
+  }
   const r = recadrer(net);
   return { ...r, sur: r.part > .02 && r.part < .97 };
 }

@@ -1,0 +1,16 @@
+{
+  "name": "penderie",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Le coffre chiffré et l'essayage de Penderie, sur l'offre gratuite de Cloudflare.",
+  "scripts": { "deploy": "wrangler deploy" },
+  "devDependencies": { "wrangler": "^4.177.0" },
+  "cloudflare": {
+    "bindings": {
+      "COFFRE": { "description": "Le coffre : tout y est chiffré par vos téléphones." },
+      "AI": { "description": "L'essayage et la reconnaissance des vêtements." },
+      "IMAGES": { "description": "Le détourage des photos." }
+    }
+  }
+}

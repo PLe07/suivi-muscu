@@ -3,6 +3,7 @@ import * as S from "./store.js";
 import * as Sc from "./scene.js";
 import * as Im from "./image.js";
 import * as Es from "./essayeur.js";
+import { lirePrix, lienDe, presse, lireBoutique, photoDe, recherche } from "./boutique.js";
 import { I } from "./icones.js";
 
 /* ---------- Petits outils ---------- */
@@ -20,7 +21,7 @@ const nom = r => { const p = S.lire("profil"); return (p && p.noms && p.noms[r])
 let minAnnonce; function annoncer(t) { const a = $("#annonce"); a.textContent = t; try { a.hidePopover(); a.showPopover(); } catch { /* vieux Safari */ } a.getBoundingClientRect(); a.classList.add("la"); clearTimeout(minAnnonce); minAnnonce = setTimeout(() => { a.classList.remove("la"); setTimeout(() => { try { a.hidePopover(); } catch { /* rien */ } }, 350); }, 2600); }
 const vetements = () => S.lister("v-").sort((a, b) => (b.ajout || 0) - (a.ajout || 0));
 const jours = () => S.lister("j-"), looks = () => S.lister("t-").sort((a, b) => (b.ajout || 0) - (a.ajout || 0));
-const decoupe = v => v.decoupe;
+const decoupe = S.montree;
 const portesLe = id => jours().filter(j => j.etat === "choisie" && j.date <= auj() && j.items.includes(id)).map(j => j.date).sort();
 
 /* Les images se chargent quand elles approchent de l'écran. */
@@ -218,6 +219,8 @@ function dressing() {
   const vus = CATEGORIES.filter(c => T.dressing === "tout" || lesEnvies ? !cache(c) : c.id === T.dressing);
   let h = `<div class="titre"><h1>Dressing</h1>${tout.length ? `<button class="rond" data-a="bilan" aria-label="Bilan du dressing">${I.barres}</button>` : ""}<button class="rond" data-a="reglages" aria-label="Réglages">${I.personne}</button><button class="rond fort" data-a="ajouter" aria-label="Ajouter des vêtements">${I.plus}</button></div>
     <div class="collant"><div class="puces"><button class="puce" data-d="tout" aria-pressed="${T.dressing === "tout"}">Tout</button><button class="puce" data-d="envies" aria-pressed="${lesEnvies}">${I.coeur}Envies${envies.length ? ` <span style="opacity:.65">${envies.length}</span>` : ""}</button>${CATEGORIES.map(c => `<button class="puce" data-d="${c.id}" aria-pressed="${T.dressing === c.id}">${c.prive ? I.cadenas : ""}${c.nom}${compte(c.id) ? ` <span style="opacity:.65">${compte(c.id)}</span>` : ""}</button>`).join("")}</div></div>`;
+  const la = T.dressing === "tout" || lesEnvies ? tous : tous.filter(v => v.cat === T.dressing), somme = total(la), sans = la.filter(v => v.prix == null).length;
+  if (la.length) h += `<button class="somme" data-a="depenses"><span class="etire">${somme ? `<b>${exact(somme)}</b> ${lesEnvies ? "d'envies" : la.length > 1 ? "dépensés" : "dépensé"}` : "<b>Combien ça fait ?</b>"}<small>${la.length} pièce${la.length > 1 ? "s" : ""}${sans === la.length ? ", ajoute les prix" : sans ? `, ${sans} sans prix` : ""}</small></span>${I.chevron}</button>`;
   let vide = true;
   for (const c of vus) {
     const g = tous.filter(v => v.cat === c.id); if (!g.length) continue; vide = false;
@@ -233,42 +236,100 @@ const pastilles = cs => (cs || []).map(c => `<span class="pastille" style="backg
 function choisirPhotos(plusieurs, faire) { const i = document.createElement("input"); i.type = "file"; i.accept = "image/*"; i.multiple = plusieurs; i.hidden = true; i.onchange = () => { const f = [...i.files]; i.remove(); f.length && faire(f); }; i.oncancel = () => i.remove(); document.body.append(i); i.click(); }
 function ajouter(cat) {
   if (S.conf.mode === "demo") return annoncer("La démo ne prend pas de photos");
+  const d = feuille("Ajouter", `<div class="liste"><button class="ligne" data-photos>${I.photo}<span class="etire">Prendre ou choisir des photos<small>Bien en entier, à plat ou sur un cintre</small></span>${I.chevron}</button><button class="ligne" data-boutique>${I.sac}<span class="etire">Depuis une boutique<small>Colle la photo ou le lien du produit</small></span>${I.chevron}</button></div><p class="petit">Astuce : photographie aussi l'étiquette du prix, juste après le vêtement. La marque, la référence et le prix se remplissent tout seuls.</p>`);
+  $("[data-photos]", d).onclick = () => { choisirPhotos(true, l => { d.clore(); ranger(cat, l.map(f => ({ f }))); }); };
+  $("[data-boutique]", d).onclick = () => { d.clore(); depuisBoutique(x => ranger(cat, [{ f: x.photo, infos: x.infos, net: true }])); };
+}
+/* Coller une photo ou un lien copiés ailleurs. Une page de boutique donne aussi le nom, la marque, la référence et le prix. */
+function depuisBoutique(faire, mots = []) {
+  const chercher = mots.filter(Boolean).length ? `<a class="leger large" href="${esc(recherche(...mots))}" target="_blank" rel="noopener">Chercher « ${esc(mots.filter(Boolean).join(" "))} »</a>` : "";
+  const d = feuille("Depuis une boutique", `<p class="doux">Sur le site de la marque, copie la photo où le vêtement est seul, ou le lien de la page. Puis reviens ici.</p>${chercher}<button class="plein large" data-coller>Coller</button><div class="champ"><label for="li">Ou colle le lien ici</label><input id="li" type="url" inputmode="url" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://" enterkeyhint="go"></div><p class="alerte" hidden></p><div data-choix></div>`);
+  const a = $(".alerte", d), b = $("[data-coller]", d), z = $("[data-choix]", d), liens = []; let tour = 0;
+  const dire = t => { a.hidden = !t; a.textContent = t; }, occupe = t => { b.disabled = !!t; b.textContent = t || "Coller"; };
+  const rendre = (photo, infos = {}) => { d.clore(); faire({ photo, infos }); };
+  const ouvrir = async lien => {
+    const moi = ++tour; dire(""); z.innerHTML = ""; occupe("Lecture de la page…");
+    try {
+      const { images: l, infos } = await lireBoutique(lien); if (moi !== tour) return; if (!l.length) throw new Error("vide");
+      const vues = (await Promise.all(l.map(u => photoDe(u).catch(() => null)))).filter(x => x && x.type.startsWith("image/")); if (moi !== tour || !d.open) return; if (!vues.length) throw new Error("vide");
+      if (vues.length === 1) return rendre(vues[0], infos);
+      z.innerHTML = `<div class="champ"><span class="legende">${esc(infos.nom || "Le produit")}${infos.prix ? ", " + exact(infos.prix) : ""}</span><p class="petit">Touche la photo où le vêtement est seul.</p><div class="choixphotos">${vues.map((v, i) => { liens[i] = URL.createObjectURL(v); return `<button data-n="${i}" aria-label="Photo ${i + 1}"><img src="${liens[i]}" alt=""></button>`; }).join("")}</div></div>`;
+      z.onclick = e => { const n = e.target.closest("[data-n]"); if (n) rendre(vues[n.dataset.n], infos); }; z.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    } catch (e) { if (moi === tour) dire(e.quoi === "acces" || !navigator.onLine ? "Pas de réseau. Réessaie." : "Cette boutique ne laisse pas lire sa page. Appuie longtemps sur la photo du produit, choisis « Copier », puis touche Coller."); }
+    finally { if (moi === tour) occupe(""); }
+  };
+  b.onclick = async () => { dire(""); try { const p = await presse(); if (p.image) rendre(p.image); else if (p.lien) { $("#li", d).value = p.lien; ouvrir(p.lien); } else dire("Rien à coller : copie d'abord une photo ou un lien."); } catch { dire("Le téléphone refuse la lecture. Appuie longtemps dans la case du dessous, puis « Coller »."); $("#li", d).focus(); } };
+  const li = $("#li", d); li.onpaste = e => { const f = [...e.clipboardData.files].find(f => f.type.startsWith("image/")), u = lienDe(e.clipboardData.getData("text")); if (f) { e.preventDefault(); rendre(f); } else if (u) { e.preventDefault(); li.value = u; ouvrir(u); } };
+  li.onkeydown = e => { if (e.key === "Enter" && lienDe(li.value)) ouvrir(lienDe(li.value)); };
+  d.addEventListener("close", () => { tour++; liens.forEach(u => URL.revokeObjectURL(u)); });
+}
+/* Ce que l'étiquette ou la boutique apprend, sans jamais écraser ce qui a été écrit à la main. */
+const completer = (v, x = {}) => ({ prix: v.prix ?? x.prix ?? null, ou: v.ou || x.marque || "", ref: v.ref || x.reference || "", taille: v.taille || x.taille || "", lien: v.lien || x.lien || "" });
+const resume = x => [x.ou, x.ref && "réf. " + x.ref, x.taille && "taille " + x.taille].filter(Boolean).join(", ");
+function ranger(cat, entrees) {
   const defaut = CAT[cat] && CAT[cat].sous.length === 1 ? CAT[cat].sous[0].id : "";
-  choisirPhotos(true, async fichiers => {
-    const lot = fichiers.map((f, i) => ({ f, i, sous: defaut })); let ferme = false, envie = cat === "envies";
-    const d = feuille(lot.length > 1 ? lot.length + " vêtements" : "Nouveau vêtement", `${lot.length > 1 ? `<div class="champ"><label for="tous">La même catégorie pour tous</label><select id="tous">${optionsSous("")}</select></div>` : ""}<div class="lot">${lot.map(l => `<div class="item" data-i="${l.i}"><div class="vign cours"></div><div><select aria-label="Catégorie">${optionsSous(l.sous)}</select><p class="avis" hidden></p></div><button class="rond" data-ote aria-label="Retirer">${I.croix}</button></div>`).join("")}</div><div class="liste"><button class="ligne" role="switch" aria-checked="${envie}" data-envie>${I.coeur}<span class="etire">Pas encore acheté<small>À essayer d'abord, dans tes envies</small></span><span class="inter"></span></button></div><button class="plein large" data-ok disabled>Ajouter</button>`, { fermer: () => { ferme = true; lot.forEach(l => l.u && URL.revokeObjectURL(l.u)); } });
-    const pret = () => { const a = lot.filter(l => !l.ote); $("[data-ok]", d).disabled = !a.length || a.some(l => !l.toile || !l.sous); };
-    d.addEventListener("change", e => { if (e.target.id === "tous") { lot.forEach(l => l.sous = e.target.value); $$(".lot select", d).forEach(s => s.value = e.target.value); } else { const it = e.target.closest("[data-i]"); if (it) { lot[it.dataset.i].sous = e.target.value; lot[it.dataset.i].main = true; } } pret(); });
-    d.addEventListener("click", e => { const b = e.target.closest("[data-ote]"); if (b) { const it = b.closest("[data-i]"); lot[it.dataset.i].ote = true; it.remove(); if (lot.every(l => l.ote)) d.clore(); pret(); } const v = e.target.closest("[data-envie]"); if (v) v.setAttribute("aria-checked", envie = !envie); });
-    $("[data-ok]", d).onclick = async e => {
-      const a = lot.filter(l => !l.ote); e.target.disabled = true; e.target.textContent = "Un instant…";
-      try {
-        for (const l of a) {
-          const s = SOUS[l.sous], id = "v-" + S.nouvelId(), k = l.couleurs[0];
-          const photo = await S.garderImage(await Im.enBlob(l.photo, "image/jpeg", .86)), dec = await S.garderImage(await Im.enBlob(l.toile));
-          S.ecrire(id, { nom: l.vu && l.vu.type === l.sous && l.vu.nom || s.nom.split(",")[0] + (k ? " " + accorder(k, s.g) : ""), cat: s.cat, sous: l.sous, couleurs: l.couleurs, photo, decoupe: dec, version: dec, chaleur: l.vu ? l.vu.chaleur : ["manteaux"].includes(s.cat) || ["pull", "sweat"].includes(l.sous) ? 3 : 2, ajout: Date.now(), par: S.role(), ...(envie ? { envie: true } : {}) });
-        }
-        T.dressing = envie ? "envies" : a.length === 1 || new Set(a.map(l => SOUS[l.sous].cat)).size === 1 ? SOUS[a[0].sous].cat : "tout"; T.cat = SOUS[a[0].sous].cat;
-        d.clore(); aller("dressing"); annoncer(a.length > 1 ? a.length + " vêtements ajoutés" : "Vêtement ajouté"); Es.lancer();
-      } catch { e.target.disabled = false; e.target.textContent = "Réessayer"; annoncer("L'enregistrement a échoué"); }
-    };
+  const lot = entrees.map((e, i) => ({ ...e, i, sous: defaut, infos: completer({}, e.infos), nom: e.infos && e.infos.nom || "" })); let ferme = false, envie = cat === "envies";
+  const d = feuille(lot.length > 1 ? lot.length + " vêtements" : "Nouveau vêtement", `${lot.length > 1 ? `<div class="champ"><label for="tous">La même catégorie pour tous</label><select id="tous">${optionsSous("")}</select></div>` : ""}<div class="lot">${lot.map(l => `<div class="item" data-i="${l.i}"><div class="vign cours"></div><div class="saisie"><select aria-label="Catégorie">${optionsSous(l.sous)}</select><input data-prix inputmode="decimal" maxlength="9" autocomplete="off" placeholder="Prix, en euros" aria-label="Prix"><p class="petit" data-infos hidden></p><p class="avis" hidden></p></div><button class="rond" data-ote aria-label="Retirer">${I.croix}</button></div>`).join("")}</div><div class="liste"><button class="ligne" role="switch" aria-checked="${envie}" data-envie>${I.coeur}<span class="etire">Pas encore acheté<small>À essayer d'abord, dans tes envies</small></span><span class="inter"></span></button></div><button class="plein large" data-ok disabled>Ajouter</button>`, { fermer: () => { ferme = true; lot.forEach(l => l.u && URL.revokeObjectURL(l.u)); } });
+  const reste = () => lot.filter(l => !l.ote), rangee = l => $(`[data-i="${l.i}"]`, d);
+  const pret = () => { const a = reste(); $("[data-ok]", d).disabled = !a.length || a.some(l => !l.toile || !l.sous || l.attend); };
+  const montrer = l => { const it = rangee(l); if (!it) return; const p = $("[data-prix]", it), t = $("[data-infos]", it), m = resume(l.infos); if (l.infos.prix != null && document.activeElement !== p) p.value = prixEcrit(l.infos.prix); t.hidden = !m; t.textContent = m; };
+  const avis = (l, t) => { const it = rangee(l), a = it && $(".avis", it); if (a) { a.hidden = !t; a.textContent = t; } };
+  const oter = l => { l.ote = true; rangee(l)?.remove(); $("h2", d).textContent = reste().length > 1 ? reste().length + " vêtements" : "Nouveau vêtement"; if (lot.every(x => x.ote)) d.clore(); pret(); };
+  const poserVignette = async l => { const it = rangee(l); if (!it) return; l.u && URL.revokeObjectURL(l.u); l.u = URL.createObjectURL(await Im.enBlob(l.toile)); $(".vign", it).innerHTML = `<img src="${l.u}" alt="">`; };
+  lot.forEach(montrer);
+  d.addEventListener("change", e => {
+    if (e.target.id === "tous") { lot.forEach(l => l.sous = e.target.value); $$(".lot select", d).forEach(s => s.value = e.target.value); return pret(); }
+    const it = e.target.closest("[data-i]"), l = it && lot[it.dataset.i]; if (!l) return;
+    if ("prix" in e.target.dataset) { l.infos.prix = lirePrix(e.target.value); e.target.value = l.infos.prix == null ? "" : prixEcrit(l.infos.prix); } else { l.sous = e.target.value; l.main = true; } pret();
+  });
+  d.addEventListener("click", e => { const b = e.target.closest("[data-ote]"); if (b) oter(lot[b.closest("[data-i]").dataset.i]); const v = e.target.closest("[data-envie]"); if (v) v.setAttribute("aria-checked", envie = !envie); });
+  $("[data-ok]", d).onclick = async e => {
+    document.activeElement?.blur(); const a = reste(); e.target.disabled = true; e.target.textContent = "Un instant…";
+    try {
+      for (const l of a) {
+        const s = SOUS[l.sous], id = "v-" + S.nouvelId(), k = l.couleurs[0];
+        const photo = await S.garderImage(await Im.enBlob(l.photo, "image/jpeg", .86)), dec = await S.garderImage(await Im.enBlob(l.toile));
+        S.ecrire(id, { nom: l.nom || l.vu && l.vu.type === l.sous && l.vu.nom || s.nom.split(",")[0] + (k ? " " + accorder(k, s.g) : ""), cat: s.cat, sous: l.sous, couleurs: l.couleurs, photo, decoupe: dec, version: dec, chaleur: l.vu && l.vu.chaleur || (["manteaux"].includes(s.cat) || ["pull", "sweat"].includes(l.sous) ? 3 : 2), ...l.infos, ajout: Date.now(), par: S.role(), ...(l.net ? { net: true } : {}), ...(envie ? { envie: true } : {}) });
+      }
+      T.dressing = envie ? "envies" : a.length === 1 || new Set(a.map(l => SOUS[l.sous].cat)).size === 1 ? SOUS[a[0].sous].cat : "tout"; T.cat = SOUS[a[0].sous].cat;
+      d.clore(); aller("dressing"); annoncer(a.length > 1 ? a.length + " vêtements ajoutés" : "Vêtement ajouté"); Es.lancer();
+    } catch { e.target.disabled = false; e.target.textContent = "Réessayer"; annoncer("L'enregistrement a échoué"); }
+  };
+  /* Une photo d'étiquette rejoint le vêtement photographié juste avant, sinon le suivant. */
+  const rattacher = (l, x) => {
+    const c = lot.filter(o => !o.ote && o !== l && !o.etiquette), cible = c.filter(o => o.i < l.i).pop() || c[0]; l.etiquette = true;
+    if (!cible) return avis(l, "C'est une étiquette : ajoute aussi la photo du vêtement.");
+    cible.infos = completer(cible.infos, x); montrer(cible); oter(l);
+  };
+  /* Quelqu'un porte la pièce sur la photo : on la reproduit seule. Un dessous porté n'est jamais repris. */
+  const isoler = async (l, x) => {
+    if (x.intime) { l.toile = null; l.attend = true; avis(l, "Photographie cette pièce seule, à plat, sans personne."); return pret(); }
+    l.attend = true; pret(); $(".vign", rangee(l))?.classList.add("cours");
+    try { const r = await Im.detourer(await Es.cataloguer(l.photo, l.sous || x.type), Es); if (r.sur) { l.toile = r.toile; l.couleurs = Im.lireCouleurs(r.toile); l.net = true; await poserVignette(l); avis(l, ""); } else throw 0; }
+    catch { avis(l, "Quelqu'un porte ce vêtement : une photo à plat donnera mieux."); }
+    l.attend = false; $(".vign", rangee(l))?.classList.remove("cours"); pret();
+  };
+  (async () => {
     for (const l of lot) {
-      if (ferme) return; if (l.ote) continue;
-      const it = $(`[data-i="${l.i}"]`, d), v = it && $(".vign", it); if (!it) continue;
+      if (ferme) return; if (l.ote || !rangee(l)) continue;
       try {
         l.photo = await Im.lirePhoto(l.f, 1400);
-        const devine = Es.reconnaitre(l.photo);
-        let r; try { r = await Im.detourer(l.photo, Es); } catch { r = { toile: l.photo, sur: false }; }
-        if (r.part === 0) r = { toile: l.photo, sur: false };
-        l.toile = r.toile; l.couleurs = Im.lireCouleurs(r.toile);
-        l.u = URL.createObjectURL(await Im.enBlob(r.toile)); v.innerHTML = `<img src="${l.u}" alt="">`;
-        if (!r.sur) { const a = $(".avis", it); a.hidden = false; a.textContent = "Contour incertain : un fond uni aide."; }
-        v.classList.remove("cours"); pret();
-        devine.then(x => { if (!x) return; l.vu = x; if (!l.main && !l.ote) { l.sous = x.type; const q = $("select", it); if (q) q.value = x.type; pret(); } });
-      } catch { const a = $(".avis", it); a.hidden = false; a.textContent = "Photo illisible, retire-la."; }
-      v.classList.remove("cours"); pret();
+        const devine = Es.reconnaitre(l.photo), decoupage = (async () => {
+          let r; try { r = await Im.detourer(l.photo, Es); } catch { r = { toile: l.photo, sur: false }; }
+          if (r.part === 0) r = { toile: l.photo, sur: false };
+          if (l.ote) return; l.toile = r.toile; l.couleurs = Im.lireCouleurs(r.toile); await poserVignette(l); if (!r.sur) avis(l, "Contour incertain : un fond uni aide."); else if (r.coupe && !l.net) avis(l, "Il en manque un bout : recule un peu pour le prendre en entier.");
+        })();
+        devine.then(async x => {
+          if (!x || l.ote || ferme) return; if (x.type === "etiquette") return rattacher(l, x);
+          l.vu = x; if (x.marque && !l.infos.ou) { l.infos.ou = x.marque; montrer(l); }
+          if (!l.main) { l.sous = x.type; const q = $("select", rangee(l)); if (q) q.value = x.type; }
+          if (x.porte) { l.attend = true; pret(); await decoupage.catch(() => {}); if (!l.ote && !ferme) await isoler(l, x); } else pret();
+        });
+        await decoupage;
+      } catch { avis(l, "Photo illisible, retire-la."); }
+      if (!l.attend) $(".vign", rangee(l) || d)?.classList.remove("cours"); pret();
     }
-  });
+  })();
 }
 function fiche(id) {
   const v = S.lire(id); if (!v) return;
@@ -276,10 +337,12 @@ function fiche(id) {
   const rendu = { pret: "Se voit sur la photo", attente: "Essayage en préparation", plat: "Présenté à plat, à côté de la tenue", "sans-photo": "En attente de la photo de base" }[e];
   const d = feuille(v.nom, `
     <div class="apercu">${img(decoupe(v), v.nom)}</div>
+    <div data-vues></div>
     <div class="champ"><label for="fn">Nom</label><input id="fn" maxlength="40" value="${esc(v.nom)}" autocomplete="off"></div>
     <div class="champ"><label for="fs">Catégorie</label><select id="fs">${optionsSous(v.sous)}</select></div>
     <div class="champ"><span class="legende">Couleurs</span><div class="choix" data-couleurs></div></div>
-    <div class="deux"><div class="champ"><label for="fp">Prix</label><input id="fp" inputmode="decimal" maxlength="8" value="${v.prix ?? ""}" placeholder="En euros" autocomplete="off"></div><div class="champ"><label for="fo">Boutique</label><input id="fo" maxlength="60" value="${esc(v.ou || "")}" placeholder="Facultatif" autocomplete="off"></div></div>
+    <div class="deux"><div class="champ"><label for="fp">Prix</label><input id="fp" inputmode="decimal" maxlength="9" placeholder="En euros" autocomplete="off"></div><div class="champ"><label for="fo">Marque</label><input id="fo" maxlength="60" placeholder="Facultatif" autocomplete="off"></div><div class="champ"><label for="fr">Référence</label><input id="fr" maxlength="40" placeholder="Sur l'étiquette" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false"></div><div class="champ"><label for="ft">Taille</label><input id="ft" maxlength="12" placeholder="Facultatif" autocomplete="off"></div></div>
+    <div class="liste">${demo ? "" : `<button class="ligne" data-etiquette>${I.photo}<span class="etire">Lire l'étiquette<small>Marque, référence et prix se remplissent seuls</small></span>${I.chevron}</button><button class="ligne" data-site>${I.sac}<span class="etire">Mettre la photo de la boutique<small>Colle la photo ou le lien du produit</small></span>${I.chevron}</button>`}${/^https:/.test(v.lien || "") ? `<a class="ligne" href="${esc(v.lien)}" target="_blank" rel="noopener">${I.oeil}<span class="etire">Voir le produit en boutique</span>${I.chevron}</a>` : ""}</div>
     <div class="champ"><span class="legende">Chaleur</span><div class="segments">${CHALEUR.map((c, i) => `<button data-ch="${i + 1}" aria-pressed="${v.chaleur === i + 1}">${c}</button>`).join("")}</div></div>
     <div class="liste">${v.envie ? `<button class="ligne" data-achete>${I.coche}<span class="etire">Je l'ai acheté<small>Passe des envies au dressing</small></span></button>` : `<button class="ligne" role="switch" aria-checked="${!!v.sale}" data-sale>${I.goutte}<span class="etire">Au sale</span><span class="inter"></span></button>
       <div class="ligne">${I.calendrier}<span class="etire">${p.length ? `Porté ${p.length} fois${v.prix ? ", soit " + euros(v.prix / p.length) + " la fois" : ""}<small>Dernière fois : ${esc(nomJour(p[p.length - 1]).toLowerCase())}</small>` : "Jamais porté ici"}</span></div>`}
@@ -289,27 +352,50 @@ function fiche(id) {
     <button class="plein large" data-essai>Essayer</button><button class="danger large" data-suppr>${I.corbeille}Supprimer</button>`);
   const couleurs = () => { const c = S.lire(id).couleurs || []; $("[data-couleurs]", d).innerHTML = c.map(k => `<button class="puce" data-c="${k}" aria-label="Retirer ${k}"><span class="pastille" style="background:${cssCouleur(k)}"></span>${k}</button>`).join("") + `<label class="puce" style="overflow:hidden">${I.plus}Couleur<select aria-label="Ajouter une couleur" data-plusc style="position:absolute;inset:0;opacity:0;min-height:0"><option></option>${COULEURS.map(k => `<option>${k[0]}</option>`).join("")}</select></label>`; };
   couleurs(); const modif = o => S.ecrire(id, { ...S.lire(id), ...o });
+  const champs = () => { const w = S.lire(id); for (const [q, t] of [["#fp", w.prix == null ? "" : prixEcrit(w.prix)], ["#fo", w.ou || ""], ["#fr", w.ref || ""], ["#ft", w.taille || ""]]) $(q, d).value = t; };
+  /* La belle photo et la sienne, au choix. */
+  const vues = () => {
+    const w = S.lire(id), p = S.belle(id), z = $("[data-vues]", d); if (!w) return; const i = $(".apercu img", d), n = decoupe(w); if (i.dataset.img !== n) { i.dataset.img = n; i.removeAttribute("src"); images(d); }
+    z.innerHTML = p && p.b ? `<div class="segments"><button data-vue="belle" aria-pressed="${w.vue !== "origine"}">${p.de === "site" ? "Boutique" : "Catalogue"}</button><button data-vue="origine" aria-pressed="${w.vue === "origine"}">Ma photo</button></div>${p.de === "ia" && w.vue !== "origine" ? '<button class="lien" data-rebelle>Pas fidèle ? Refaire cette photo</button>' : ""}` : !demo && Es.photoAttendue(w) ? '<p class="petit centre">La photo de catalogue se prépare.</p>' : "";
+  };
+  champs(); vues(); const suivre = () => { if (S.lire(id)) vues(); }; S.bus.addEventListener("change", suivre); d.addEventListener("close", () => S.bus.removeEventListener("change", suivre));
   d.addEventListener("click", async ev => {
     const b = ev.target.closest("button"); if (!b) return;
     if (b.dataset.ch) { modif({ chaleur: +b.dataset.ch }); $$("[data-ch]", d).forEach(x => x.setAttribute("aria-pressed", x === b)); }
     if (b.dataset.c) { modif({ couleurs: S.lire(id).couleurs.filter(k => k !== b.dataset.c) }); couleurs(); }
     if ("sale" in b.dataset) { const s = !S.lire(id).sale; modif({ sale: s }); b.setAttribute("aria-checked", s); }
     if ("essai" in b.dataset) { d.clore(); T.cat = S.lire(id).cat; if (!T.items.includes(id)) basculer(id); aller("essayer"); }
-    if ("refaire" in b.dataset) { const [r, n] = S.lire(id).version.split("~"); modif({ version: r + "~" + (+(n || 0) + 1) }); d.clore(); Es.dAbord.add(id); annoncer("Nouvel essayage en préparation"); }
+    if ("refaire" in b.dataset) { modif({ version: relance(S.lire(id)) }); d.clore(); Es.dAbord.add(id); annoncer("Nouvel essayage en préparation"); }
+    if (b.dataset.vue) { modif({ vue: b.dataset.vue }); vues(); }
+    if ("rebelle" in b.dataset) { const p = S.belle(id); S.ecrire("p-" + id, { v: p.v, g: (p.g || 0) + 1 }); S.jeterImages([p.b]); modif({ version: relance(S.lire(id)) }); Es.lancer(); vues(); annoncer("Nouvelle photo en préparation"); }
+    if ("etiquette" in b.dataset) choisirPhotos(false, async ([f]) => { const t = $(".etire", b), avant = t.innerHTML; b.disabled = true; t.textContent = "Lecture…"; const x = await Im.lirePhoto(f, 1400).then(Es.reconnaitre).catch(() => null); b.disabled = false; t.innerHTML = avant; if (!S.lire(id)) return; if (x && x.type === "etiquette" && (x.prix || x.marque || x.reference || x.taille)) { modif(completer(S.lire(id), x)); champs(); annoncer("Étiquette lue"); } else annoncer("Étiquette illisible, essaie de plus près"); });
+    if ("site" in b.dataset) { const w = S.lire(id); d.clore(); depuisBoutique(x => photoBoutique(id, x), [w.ou, w.ref || w.nom]); }
     if ("retouche" in b.dataset) { d.clore(); retoucher(id); }
     if ("achete" in b.dataset) { modif({ envie: false }); d.clore(); annoncer("Rangé dans le dressing"); }
     if ("suppr" in b.dataset && await confirmer("Supprimer ce vêtement ?", "Il disparaît du dressing, de vos deux téléphones et du coffre. Les tenues déjà prévues le perdent aussi.", "Supprimer")) {
       const w = S.lire(id);
-      d.clore(); T.items = T.items.filter(i => i !== id); T.fixes.delete(id); S.effacer(id); S.jeterEssais(k => k.endsWith("|" + id)); S.jeterImages([w.photo, w.decoupe]); annoncer("Vêtement supprimé");
+      d.clore(); T.items = T.items.filter(i => i !== id); T.fixes.delete(id); S.effacer(id); S.jeterEssais(k => k.endsWith("|" + id)); const p = S.belle(id); S.effacer("p-" + id); S.jeterImages([w.photo, w.decoupe, p && p.b]); annoncer("Vêtement supprimé");
     }
   });
   d.addEventListener("change", ev => {
     if (ev.target.id === "fn" && ev.target.value.trim()) modif({ nom: ev.target.value.trim() });
-    if (ev.target.id === "fp") { const n = parseFloat(ev.target.value.replace(",", ".").replace(/[^\d.]/g, "")); modif({ prix: n >= 0 ? Math.round(n * 100) / 100 : null }); ev.target.value = n >= 0 ? String(n).replace(".", ",") : ""; }
+    if (ev.target.id === "fp") { modif({ prix: lirePrix(ev.target.value) }); champs(); }
+    if (ev.target.id === "fr") modif({ ref: ev.target.value.trim() }); if (ev.target.id === "ft") modif({ taille: ev.target.value.trim() });
     if (ev.target.id === "fo") modif({ ou: ev.target.value.trim() });
     if (ev.target.id === "fs") { const s = SOUS[ev.target.value]; modif({ sous: s.id, cat: s.cat, version: (S.lire(id).decoupe || "") + "." + s.id }); Es.lancer(); }
     if ("plusc" in ev.target.dataset && ev.target.value) { modif({ couleurs: [...new Set([...(S.lire(id).couleurs || []), ev.target.value])] }); couleurs(); }
   });
+}
+/* Changer la version d'une pièce fait recommencer son essayage. */
+const relance = v => { const [r, n] = v.version.split("~"); return r + "~" + (+(n || 0) + 1); };
+/* La photo officielle remplace celle qu'on montre et qu'on essaie ; la vraie reste gardée. */
+async function photoBoutique(id, { photo, infos }) {
+  annoncer("Photo en préparation…");
+  try {
+    const c = await Im.lirePhoto(photo, 1400), r = await Im.detourer(c, Es), v = S.lire(id); if (!v) return; if (r.part === 0) throw 0;
+    const b = await S.garderImage(await Im.enBlob(r.toile)), p = S.belle(id); S.ecrire("p-" + id, { b, v: v.photo, de: "site" }); S.jeterImages([p && p.b]);
+    S.ecrire(id, { ...v, ...completer(v, infos), vue: "belle", version: relance(v) }); Es.lancer(); annoncer("Photo de la boutique posée"); fiche(id);
+  } catch { annoncer("Cette photo ne passe pas, essaies-en une autre"); }
 }
 /* Gommer ou rétablir le contour au doigt. */
 async function retoucher(id) {
@@ -322,7 +408,7 @@ async function retoucher(id) {
   c.onpointerdown = e => { c.setPointerCapture(e.pointerId); pas.push(x.getImageData(0, 0, c.width, c.height)); if (pas.length > 12) pas.shift(); $("[data-an]", d).disabled = false; der = null; trait(e); };
   c.onpointermove = e => { if (der) trait(e); }; c.onpointerup = c.onpointercancel = () => { der = null; };
   $("[data-an]", d).onclick = e => { const p = pas.pop(); if (p) x.putImageData(p, 0, 0); e.currentTarget.disabled = !pas.length; };
-  $("[data-ok]", d).onclick = async () => { const n = await S.garderImage(await Im.enBlob(Im.recadrer(c).toile)), w = S.lire(id); S.ecrire(id, { ...w, decoupe: n, version: n, retouche: true }); S.jeterImages([w.decoupe]); d.clore(); annoncer("Détourage enregistré"); };
+  $("[data-ok]", d).onclick = async () => { const n = await S.garderImage(await Im.enBlob(Im.recadrer(c).toile)), w = S.lire(id); const p = S.belle(id); if (p && p.b && w.vue !== "origine") { S.ecrire("p-" + id, { ...p, b: n }); S.jeterImages([p.b]); } else { S.ecrire(id, { ...w, decoupe: n, version: n, retouche: true }); S.jeterImages([w.decoupe]); } d.clore(); annoncer("Détourage enregistré"); };
 }
 
 /* ---------- Écran Agenda ---------- */
@@ -362,6 +448,9 @@ function repondre(etat) {
 
 /* ---------- La semaine ---------- */
 const periode = (a, b) => { const f = (k, m = true) => dateFr(deCle(k), { day: "numeric", ...(m ? { month: "long" } : {}) }).replace(/^1$/, "1er"); return !a ? "" : !b || a === b ? "le " + f(a) : "du " + f(a, a.slice(0, 7) !== b.slice(0, 7)) + " au " + f(b); };
+const exact = n => { n = Math.round(n * 100) / 100; const d = Number.isInteger(n) ? 0 : 2; return n.toLocaleString("fr-FR", { style: "currency", currency: "EUR", minimumFractionDigits: d, maximumFractionDigits: d }); };
+const prixEcrit = n => (Number.isInteger(n) ? String(n) : n.toFixed(2)).replace(".", ",");
+const total = l => l.reduce((t, v) => t + (v.prix || 0), 0);
 const euros = n => { const e = n >= 20 ? Math.round(n) : Math.round(n * 100) / 100, d = Number.isInteger(e) ? 0 : 2; return e.toLocaleString("fr-FR", { style: "currency", currency: "EUR", minimumFractionDigits: d, maximumFractionDigits: d }); };
 async function preparerSemaine() {
   const lundi = plusJours(deCle(T.jour), -((deCle(T.jour).getDay() + 6) % 7)), js = [0, 1, 2, 3, 4, 5, 6].map(n => cle(plusJours(lundi, n))).filter(k => k >= auj() && !S.lire("j-" + k)), moi = S.role();
@@ -398,13 +487,31 @@ function ouvrirValise(id) {
   });
 }
 
+/* ---------- Dépenses ---------- */
+function depenses() {
+  const secret = v => CAT[v.cat].prive && S.reglages.discret, d = feuille("Dépenses", `<div class="total" data-total></div><div data-parts></div><div data-prix></div>`);
+  const chiffres = () => {
+    const tout = vetements(), l = tout.filter(v => !v.envie), e = tout.filter(v => v.envie), somme = total(l), envies = total(e), gens = CATEGORIES.map(c => [c, total(l.filter(v => v.cat === c.id && !secret(v)))]).filter(([, t]) => t).sort((a, b) => b[1] - a[1]), cachees = total(l.filter(secret)), max = Math.max(1, cachees, ...gens.map(g => g[1]));
+    const part = (n, t) => `<div class="part"><span>${n}</span><span>${exact(t)}</span><i><b style="width:${t / max * 100}%"></b></i></div>`;
+    $("[data-total]", d).innerHTML = `<b>${exact(somme)}</b><span>${l.length} pièce${l.length > 1 ? "s" : ""} dans le dressing${envies ? `, et ${exact(envies)} d'envies pas encore achetées` : ""}</span>`;
+    $("[data-parts]", d).innerHTML = gens.length || cachees ? `<div class="champ"><span class="legende">Par catégorie</span><div class="parts">${gens.map(([c, t]) => part(c.nom, t)).join("")}${cachees ? part("Le reste", cachees) : ""}</div></div>` : "";
+  };
+  chiffres();
+  const sans = vetements().filter(v => v.prix == null && !secret(v)), chers = vetements().filter(v => v.prix && !v.envie && !secret(v)).sort((a, b) => b.prix - a.prix).slice(0, 5);
+  $("[data-prix]", d).innerHTML = (sans.length ? `<div class="champ"><span class="legende">Il manque ${sans.length > 1 ? "ces prix" : "ce prix"}</span><div class="liste">${sans.map(v => `<label class="ligne"><span class="vignette">${img(decoupe(v))}</span><span class="etire">${esc(v.nom)}</span><input class="petitprix" data-v="${v.id}" inputmode="decimal" maxlength="9" placeholder="0 €" autocomplete="off" aria-label="Prix de ${esc(v.nom)}"></label>`).join("")}</div></div>` : "") + (chers.length > 2 ? `<div class="champ"><span class="legende">Les plus chers</span><div class="liste">${chers.map(v => `<button class="ligne" data-f2="${v.id}"><span class="vignette">${img(decoupe(v))}</span><span class="etire">${esc(v.nom)}</span><span class="valeur">${exact(v.prix)}</span></button>`).join("")}</div></div>` : "");
+  images(d);
+  d.addEventListener("change", e => { const v = e.target.dataset.v && S.lire(e.target.dataset.v); if (!v) return; const n = lirePrix(e.target.value); S.ecrire(v.id, { ...v, prix: n }); e.target.value = n == null ? "" : exact(n); chiffres(); });
+  d.addEventListener("focusin", e => { if (e.target.matches(".petitprix")) e.target.value = e.target.value.replace(/[^\d,]/g, ""); });
+  d.addEventListener("click", e => { const b = e.target.closest("[data-f2]"); if (b) { d.clore(); fiche(b.dataset.f2); } });
+}
+
 /* ---------- Bilan ---------- */
 function bilan() {
-  const l = vetements().filter(v => !v.envie), vus = l.filter(v => !(CAT[v.cat].prive && S.reglages.discret)), ports = new Map(vus.map(v => [v.id, portesLe(v.id).length])), portes = vus.filter(v => ports.get(v.id)), valeur = l.reduce((t, v) => t + (v.prix || 0), 0);
+  const l = vetements().filter(v => !v.envie), vus = l.filter(v => !(CAT[v.cat].prive && S.reglages.discret)), ports = new Map(vus.map(v => [v.id, portesLe(v.id).length])), portes = vus.filter(v => ports.get(v.id)), valeur = total(l);
   const top = [...portes].sort((a, b) => ports.get(b.id) - ports.get(a.id)).slice(0, 5), jamais = vus.filter(v => !ports.get(v.id)), rentables = portes.filter(v => v.prix).sort((a, b) => a.prix / ports.get(a.id) - b.prix / ports.get(b.id)).slice(0, 5);
   const tons = new Map(); for (const v of vus) { const k = (v.couleurs || [])[0]; if (k) tons.set(k, (tons.get(k) || 0) + 1); } const ts = [...tons].sort((a, b) => b[1] - a[1]), n = ts.reduce((t, [, q]) => t + q, 0);
   const rang = (titre, x, f, vide) => `<div class="champ"><span class="legende">${titre}</span>${x.length ? `<div class="liste">${x.map(v => `<button class="ligne" data-f2="${v.id}"><span class="vignette">${img(decoupe(v))}</span><span class="etire">${esc(v.nom)}<small>${f(v)}</small></span>${I.chevron}</button>`).join("")}</div>` : `<p class="doux">${vide}</p>`}</div>`;
-  const d = feuille("Bilan", `<div class="chiffres"><div><b>${l.length}</b><span>pièce${l.length > 1 ? "s" : ""}</span></div><div><b>${vus.length ? Math.round(portes.length / vus.length * 100) : 0} %</b><span>déjà portées</span></div>${valeur ? `<div><b>${euros(Math.round(valeur))}</b><span>de vêtements</span></div>` : ""}</div>
+  const d = feuille("Bilan", `<div class="chiffres"><div><b>${l.length}</b><span>pièce${l.length > 1 ? "s" : ""}</span></div><div><b>${vus.length ? Math.round(portes.length / vus.length * 100) : 0} %</b><span>déjà portées</span></div>${valeur ? `<div><b>${euros(Math.round(valeur))}</b><span>dépensés</span></div>` : ""}</div>
     ${n ? `<div class="champ"><span class="legende">Ses couleurs</span><div class="tons" role="img" aria-label="${esc(ts.slice(0, 5).map(([k, q]) => k + " " + Math.round(q / n * 100) + " %").join(", "))}">${ts.map(([k, q]) => `<i style="flex:${q};background:${cssCouleur(k)}"></i>`).join("")}</div><p class="petit">${ts.slice(0, 3).map(([k, q]) => `${maj(k)} ${Math.round(q / n * 100)} %`).join(", ")}</p></div>` : ""}
     ${rang("Les plus portés", top, v => `${ports.get(v.id)} fois${v.prix ? ", " + euros(v.prix / ports.get(v.id)) + " la fois" : ""}`, "Les tenues choisies dans l'agenda se comptent ici.")}
     ${rentables.length ? rang("Les mieux rentabilisés", rentables, v => euros(v.prix / ports.get(v.id)) + " la fois") : ""}
@@ -469,14 +576,16 @@ function reglages() {
     ${demo ? `<button class="plein large" data-quitter>Créer notre dressing</button>` : `
     <div class="liste"><button class="ligne" data-inviter>${I.partage}<span class="etire">Inviter ${esc(nom(autre(moi)))}<small>Un code à coller sur son téléphone</small></span>${I.chevron}</button>
       <div class="ligne">${I.hasard}<span class="etire">Partage<small>${esc(syn)}</small></span></div>
+      <button class="ligne" role="switch" aria-checked="${!(S.lire("profil") || {}).brut}" data-brut>${I.photo}<span class="etire">Photos de catalogue<small>Chaque pièce est défroissée et éclairée. L'originale reste gardée</small></span><span class="inter"></span></button>
       <div class="ligne">${I.cintre}<span class="etire">Essayage<small>${esc(moteur)}</small><small data-jour hidden></small></span></div></div>
     <div class="liste">${moi === "elle" ? `<button class="ligne rougit" data-tout>${I.corbeille}<span class="etire">Tout effacer pour nous deux</span></button>` : ""}<button class="ligne rougit" data-oublier>${I.croix}<span class="etire">Déconnecter ce téléphone</span></button></div>`}`);
-  if (!demo) S.serveur("/jour").then(j => { const z = $("[data-jour]", d); z.hidden = false; z.textContent = j.essais ? `${j.essais} essayage${j.essais > 1 ? "s" : ""} aujourd'hui, sur une cinquantaine offerts` : "Une cinquantaine d'essayages offerts par jour"; }).catch(() => {});
+  if (!demo) S.serveur("/jour").then(j => { const z = $("[data-jour]", d); z.hidden = false; z.textContent = j.essais ? `${j.essais} image${j.essais > 1 ? "s" : ""} calculée${j.essais > 1 ? "s" : ""} aujourd'hui` : "Gratuit : environ 25 pièces complètes par jour"; }).catch(() => {});
   d.addEventListener("click", async ev => {
     const b = ev.target.closest("button"); if (!b) return; const k = b.dataset;
     if (k.role) { S.changerRole(k.role); d.clore(); }
     if ("photo" in k) { d.clore(); photoBase(); }
     if ("discret" in k) { const v = !S.reglages.discret; S.regler({ discret: v }); b.setAttribute("aria-checked", v); }
+    if ("brut" in k) { const p = S.lire("profil") || {}; S.ecrire("profil", { ...p, brut: !p.brut }); b.setAttribute("aria-checked", !!p.brut); if (p.brut) Es.lancer(); }
     if ("ville" in k) { d.clore(); ville(); }
     if ("inviter" in k) { d.clore(); inviter(); }
     if ("quitter" in k) { d.clore(); await S.quitterDemo(); T.items = []; T.passe = []; T.fixes.clear(); accueil("creer"); }
@@ -564,7 +673,7 @@ function gestes() {
     if (k.sem) { T.jour = cle(plusJours(deCle(T.jour), +k.sem)); return agenda(); }
     if (k.rep) return repondre(k.rep); if (k.voir) return voirTenue(k.voir); if (k.reprendre) return reprendre(k.reprendre);
     if (k.oter) { S.effacer(k.oter); return annoncer("Tenue retirée"); }
-    ({ reglages, hasard, proposer, bilan, semaine: preparerSemaine, valise: nouvelleValise, photo: photoBase, meteo: ville, ajouter: () => ajouter(vue === "essayer" ? T.cat : T.dressing), composer: () => aller("essayer"),
+    ({ reglages, hasard, proposer, bilan, depenses, semaine: preparerSemaine, valise: nouvelleValise, photo: photoBase, meteo: ville, ajouter: () => ajouter(vue === "essayer" ? T.cat : T.dressing), composer: () => aller("essayer"),
       vider: () => { T.fixes.clear(); changerTenue([]); }, rentrer: () => changerTenue(T.items, !T.rentre),
       retour: () => { const p = T.passe.pop(); if (p) { [T.items, T.rentre] = p; T.items = T.items.filter(S.lire); peindre(); majPieces(); } },
       panneau: () => { if (tire) return; const o = $("#essayer").classList.toggle("ouvert"); b.setAttribute("aria-expanded", o); } }[k.a] || (() => {}))();
@@ -599,7 +708,7 @@ S.bus.addEventListener("change", () => { cancelAnimationFrame(attenteRendu); att
 function peindreSuivi() {
   const z = $(".suivi"), s = Es.suivi; if (!z) return; const actif = !!s.nom, total = s.fait + s.reste;
   z.hidden = !(actif || s.pause && s.reste); if (z.hidden) return;
-  z.innerHTML = actif ? `<i class="file"></i><span>${s.part > 0 && s.part < 1 ? `Moteur ${Math.round(s.part * 100)} %` : total > 1 ? `${s.fait + 1} sur ${total}` : "Essayage"}</span>` : `${I.calendrier}<span>${s.pause === "quota" ? `${s.reste} cette nuit` : "En pause"}</span>`;
+  z.innerHTML = actif ? `<i class="file"></i><span>${s.part > 0 && s.part < 1 ? `Moteur ${Math.round(s.part * 100)} %` : total > 1 ? `${s.fait + 1} sur ${total}` : s.quoi === "photo" ? "Photo" : "Essayage"}</span>` : `${I.calendrier}<span>${s.pause === "quota" ? `${s.reste} cette nuit` : "En pause"}</span>`;
 }
 S.bus.addEventListener("essai", peindreSuivi);
 S.bus.addEventListener("synchro", () => { if (S.etat.synchro === "refus") annoncer(S.etat.message); });

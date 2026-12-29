@@ -45,7 +45,12 @@ export async function detourer(c, enLigne) {
     net = affiner(c, await demander(new Uint8ClampedArray(px)));
   }
   const r = recadrer(net);
-  return { ...r, sur: r.part > .02 && r.part < .97 };
+  return { ...r, sur: r.part > .02 && r.part < .97, coupe: touche(net) };
+}
+/* La pièce sort-elle du cadre ? Une part nette d'un bord de la photo est alors couverte. */
+function touche(c) {
+  const w = c.width, h = c.height, x = c.getContext("2d"), part = (a, b, l, H) => { const d = x.getImageData(a, b, l, H).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 128) n++; return n * 4 / d.length; };
+  return Math.max(part(0, 1, w, 1), part(0, h - 2, w, 1), part(1, 0, 1, h), part(w - 2, 0, 1, h)) > .07;
 }
 /* Filtre guidé : le masque 320 px épouse les vrais bords de la photo. */
 function affiner(c, masque) {
@@ -139,4 +144,9 @@ function versLab(r, g, b) {
   const t = v => v > .008856 ? Math.cbrt(v) : 7.787 * v + 16 / 116;
   const X = t((.4124 * r + .3576 * g + .1805 * b) / .95047), Y = t(.2126 * r + .7152 * g + .0722 * b), Z = t((.0193 * r + .1192 * g + .9505 * b) / 1.08883);
   return [116 * Y - 16, 500 * (X - Y), 200 * (Y - Z)];
+}
+/* Distance entre les couleurs moyennes de deux pièces détourées. Le jaune d'une lampe compte peu : une photo de catalogue le corrige. */
+export function ecart(a, b) {
+  const m = c => { const p = toile(40, 40), x = p.getContext("2d", { willReadFrequently: true }); x.drawImage(c, 0, 0, 40, 40); const d = x.getImageData(0, 0, 40, 40).data, s = [0, 0, 0]; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 200) { const l = versLab(d[i], d[i + 1], d[i + 2]); s[0] += l[0]; s[1] += l[1]; s[2] += l[2]; n++; } return s.map(v => v / (n || 1)); };
+  const p = m(a), q = m(b); return Math.hypot((p[0] - q[0]) * .6, p[1] - q[1], (p[2] - q[2]) * .8);
 }

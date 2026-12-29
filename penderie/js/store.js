@@ -48,10 +48,14 @@ export const cleEssai = (v, b = lire("base")) => b ? "c-" + b.version + "|" + v 
 export const essai = v => { const k = cleEssai(v); return k ? lire(k) : null; };
 export const pieces = c => c ? [c.b, c.e, c.r && c.r.b, c.d, c.p].filter(Boolean) : [];
 export function jeterEssais(filtre) { const l = Object.keys(docs).filter(k => k.startsWith("c-") && !docs[k]._x && filtre(k)), ids = l.flatMap(k => pieces(docs[k])); l.forEach(effacer); return jeterImages(ids); }
+/* La belle photo d'un vêtement, à côté de l'originale : { b, v, de, g } ou { refus, v }. v = la photo dont elle vient. */
+export const belle = id => lire("p-" + id);
+/* L'image à montrer, et à essayer : la belle, sauf si la vraie a été choisie. */
+export const montree = v => { const p = belle(v.id); return p && p.b && v.vue !== "origine" ? p.b : v.decoupe; };
 /* Toutes les images que le dressing cite encore. */
 function citees(l = docs) {
   const s = new Set();
-  for (const k in l) { const d = l[k]; if (d._x) continue; if (k === "base" || k.startsWith("v-")) { s.add(d.photo); s.add(d.decoupe); } else if (k.startsWith("c-")) pieces(d).forEach(i => s.add(i)); }
+  for (const k in l) { const d = l[k]; if (d._x) continue; if (k === "base" || k.startsWith("v-")) { s.add(d.photo); s.add(d.decoupe); } else if (k.startsWith("p-")) s.add(d.b); else if (k.startsWith("c-")) pieces(d).forEach(i => s.add(i)); }
   s.delete(undefined); return s;
 }
 export const role = () => conf.role || "lui";

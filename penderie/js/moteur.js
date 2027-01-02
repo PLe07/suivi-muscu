@@ -217,7 +217,6 @@ function base(rgba) {
 function verifierPersonne(p) {
   let t = 0; const c = new Uint32Array(18); for (let i = 0; i < p.length; i++) { c[p[i]]++; if (p[i]) t++; }
   if (t < p.length * .05) throw new Refus("personne introuvable");
-  if ((c[HAUT] + c[ROBE]) / t < .08 || c[TORSE] / t > .07 || (c[JUPE] + c[PANT] + c[ROBE]) / t < .05) throw new Refus("photo non habillée");
 }
 const lignes = p => { let a = -1, b = -1; for (let y = 0; y < h; y++) for (let x = 0; x < l; x++) if (p[y * l + x]) { if (a < 0) a = y; b = y; break; } return a < 0 ? null : [a, b]; };
 
